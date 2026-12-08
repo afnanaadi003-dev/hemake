@@ -1,0 +1,2256 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hemake — Free Astral SEO & Developer Intelligence Platform</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            obsidian: '#070913',
+            astral: '#0d1122',
+            nebula: '#131932',
+            dreamCyan: 'var(--accent-primary)',
+            dreamViolet: 'var(--accent-secondary)',
+            dreamEmerald: 'var(--accent-tertiary)',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --bg-canvas: #070913;
+      --bg-panel: rgba(15, 20, 40, 0.65);
+      --bg-panel-solid: #0e1328;
+      --border-luminous: rgba(148, 163, 184, 0.14);
+      --border-glow: rgba(56, 189, 248, 0.35);
+      --accent-primary: #38bdf8;
+      --accent-secondary: #a855f7;
+      --accent-tertiary: #34d399;
+      --aurora-1: rgba(56, 189, 248, 0.14);
+      --aurora-2: rgba(168, 85, 247, 0.14);
+      --aurora-3: rgba(52, 211, 153, 0.08);
+    }
+
+    [data-theme="aurora"] {
+      --accent-primary: #2dd4bf;
+      --accent-secondary: #38bdf8;
+      --accent-tertiary: #a3e635;
+      --aurora-1: rgba(45, 212, 191, 0.16);
+      --aurora-2: rgba(56, 189, 248, 0.15);
+      --aurora-3: rgba(163, 230, 53, 0.09);
+    }
+
+    [data-theme="velvet"] {
+      --accent-primary: #f472b6;
+      --accent-secondary: #c084fc;
+      --accent-tertiary: #fbbf24;
+      --aurora-1: rgba(244, 114, 182, 0.15);
+      --aurora-2: rgba(192, 132, 252, 0.16);
+      --aurora-3: rgba(251, 191, 36, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(148, 163, 184, 0.25) transparent;
+    }
+
+    body {
+      background-color: var(--bg-canvas);
+      color: #e2e8f0;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* Ambient Lucid Dream Nebula Layer */
+    .astral-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 12% 18%, var(--aurora-1), transparent 42%),
+        radial-gradient(circle at 86% 14%, var(--aurora-2), transparent 45%),
+        radial-gradient(circle at 55% 88%, var(--aurora-3), transparent 50%),
+        linear-gradient(180deg, #070913 0%, #090d1e 50%, #060811 100%);
+      animation: nebulaPulse 16s ease-in-out infinite alternate;
+    }
+
+    .astral-grid {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.022) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
+      background-size: 44px 44px;
+      mask-image: radial-gradient(ellipse at center, black 35%, transparent 85%);
+    }
+
+    @keyframes nebulaPulse {
+      0% { transform: scale(1) translate(0, 0); opacity: 0.92; }
+      100% { transform: scale(1.05) translate(-1%, 1.5%); opacity: 1; }
+    }
+
+    /* Frosted Glass Card */
+    .glass-panel {
+      background: var(--bg-panel);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border-luminous);
+      box-shadow: 0 12px 35px -10px rgba(0, 0, 0, 0.55), inset 0 1px 0 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .glass-panel-hover {
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .glass-panel-hover:hover {
+      border-color: var(--border-glow);
+      box-shadow: 0 16px 40px -12px rgba(0, 0, 0, 0.7), 0 0 22px -6px var(--aurora-1);
+    }
+
+    /* Active Sidebar Item */
+    .nav-item.active {
+      background: linear-gradient(90deg, rgba(56, 189, 248, 0.16) 0%, rgba(168, 85, 247, 0.06) 100%);
+      border-color: rgba(56, 189, 248, 0.4);
+      color: #ffffff;
+      box-shadow: inset 3px 0 0 var(--accent-primary);
+    }
+
+    .gradient-text {
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary), var(--accent-tertiary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .btn-astral {
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+      color: #050711;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+
+    .btn-astral:hover {
+      filter: brightness(1.1);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 25px -5px var(--aurora-1);
+    }
+
+    /* Custom Scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.22); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.4); }
+
+    /* Sidebar transitions */
+    #sidebar {
+      transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1), transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .sidebar-collapsed #sidebar { width: 76px; }
+    .sidebar-collapsed .sidebar-label,
+    .sidebar-collapsed .sidebar-section-title,
+    .sidebar-collapsed .sidebar-badge-full,
+    .sidebar-collapsed .sidebar-search-wrap { display: none; }
+    .sidebar-collapsed .nav-item { justify-content: center; padding-left: 0; padding-right: 0; }
+  </style>
+</head>
+<body data-theme="astral" class="antialiased selection:bg-sky-400/30 selection:text-white">
+  <div class="astral-backdrop"></div>
+  <div class="astral-grid"></div>
+
+  <!-- Mobile Backdrop -->
+  <div id="mobileOverlay" class="fixed inset-0 bg-black/65 backdrop-blur-sm z-30 hidden lg:hidden" onclick="toggleMobileSidebar(false)"></div>
+
+  <div id="appShell" class="flex min-h-screen">
+    <!-- Left Collapsible Sidebar -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-72 glass-panel border-r border-slate-800/80 flex flex-col justify-between -translate-x-full lg:translate-x-0 shrink-0">
+      <!-- Top Brand & Filter -->
+      <div class="p-4 flex flex-col gap-3 overflow-y-auto">
+        <!-- Brand Header -->
+        <div class="flex items-center justify-between">
+          <a href="#dashboard" onclick="switchView('dashboard')" class="flex items-center gap-3 group">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-400 via-purple-500 to-emerald-400 p-[1.5px] shadow-lg shadow-sky-500/20 shrink-0">
+              <div class="w-full h-full bg-[#090d1e] rounded-[10px] flex items-center justify-center">
+                <svg class="w-5 h-5 text-sky-400 group-hover:scale-110 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 2L14.8 8.8L22 9.6L16.5 14.3L18.2 21.4L12 17.6L5.8 21.4L7.5 14.3L2 9.6L9.2 8.8L12 2Z" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+            </div>
+            <div class="sidebar-label">
+              <div class="flex items-center gap-1.5">
+                <span class="font-extrabold text-lg tracking-tight text-white">Hemake</span>
+                <span class="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">FREE</span>
+              </div>
+              <p class="text-[11px] text-slate-400">Astral SEO & Dev Suite</p>
+            </div>
+          </a>
+
+          <!-- Collapse Toggle (Desktop) -->
+          <button onclick="toggleSidebarCollapse()" title="Collapse Sidebar" class="hidden lg:flex w-8 h-8 rounded-lg items-center justify-center text-slate-400 hover:text-white hover:bg-white/5 border border-transparent hover:border-white/10 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 19l-7-7 7-7m8 14l-7-7 7-7"/></svg>
+          </button>
+          <!-- Close Button (Mobile) -->
+          <button onclick="toggleMobileSidebar(false)" class="lg:hidden w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-white">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <!-- Sidebar Tool Filter -->
+        <div class="sidebar-search-wrap relative">
+          <input id="sidebarFilterInput" type="text" oninput="filterSidebarTools(this.value)" placeholder="Filter tools..." class="w-full bg-slate-950/60 border border-slate-800 rounded-xl pl-8 pr-3 py-1.5 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-sky-400/50">
+          <svg class="w-3.5 h-3.5 text-slate-500 absolute left-2.5 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        </div>
+
+        <!-- Navigation Groups -->
+        <nav id="sidebarNav" class="flex flex-col gap-4 mt-1">
+          <!-- Group 1: Core Intelligence -->
+          <div class="nav-group">
+            <p class="sidebar-section-title px-2.5 mb-1.5 text-[10px] font-semibold uppercase tracking-widest text-slate-500">Astral Intelligence</p>
+            <div class="flex flex-col gap-1">
+              <button data-view="dashboard" data-keywords="site explorer overview dashboard traffic dr authority" onclick="switchView('dashboard')" class="nav-item active flex items-center gap-3 px-3 py-2.5 rounded-xl border border-transparent text-sm text-slate-300 hover:text-white hover:bg-white/5 transition text-left">
+                <svg class="w-4 h-4 text-sky-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+                <span class="sidebar-label font-medium truncate">Site Explorer</span>
+              </button>
+
+              <button data-view="keywords" data-keywords="keyword magic explorer volume kd cpc intent serp" onclick="switchView('keywords')" class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl border border-transparent text-sm text-slate-300 hover:text-white hover:bg-white/5 transition text-left">
+                <svg class="w-4 h-4 text-purple-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15z"/><path stroke-linecap="round" d="M10.5 7.5v6m-3-3h6"/></svg>
+                <span class="sidebar-label font-medium truncate">Keywords Explorer</span>
+              </button>
+
+              <button data-view="backlinks" data-keywords="backlinks referring domains anchor dofollow link building" onclick="switchView('backlinks')" class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl border border-transparent text-sm text-slate-300 hover:text-white hover:bg-white/5 transition text-left">
+                <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
+                <span class="sidebar-label font-medium truncate">Backlink Analyzer</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Group 2: Technical & Tracking -->
+          <div class="nav-group">
+            <p class="sidebar-section-title px-2.5 mb-1.5 text-[10px] font-semibold uppercase tracking-widest text-slate-500">Audit & SERP Lab</p>
+            <div class="flex flex-col gap-1">
+              <button data-view="audit" data-keywords="technical site audit html crawler meta tags headings speed" onclick="switchView('audit')" class="nav-item flex items-center justify-between px-3 py-2.5 rounded-xl border border-transparent text-sm text-slate-300 hover:text-white hover:bg-white/5 transition text-left">
+                <div class="flex items-center gap-3 min-w-0">
+                  <svg class="w-4 h-4 text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                  <span class="sidebar-label font-medium truncate">Live Site Audit</span>
+                </div>
+                <span class="sidebar-label text-[10px] font-mono px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300">LIVE</span>
+              </button>
+
+              <button data-view="ranktracker" data-keywords="rank tracker serp simulator snippet preview position" onclick="switchView('ranktracker')" class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl border border-transparent text-sm text-slate-300 hover:text-white hover:bg-white/5 transition text-left">
+                <svg class="w-4 h-4 text-pink-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-8m0 0h-6m6 0v6"/></svg>
+                <span class="sidebar-label font-medium truncate">Rank Tracker & SERP</span>
+              </button>
+
+              <button data-view="contentgap" data-keywords="content gap competitor matrix comparison overlap" onclick="switchView('contentgap')" class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl border border-transparent text-sm text-slate-300 hover:text-white hover:bg-white/5 transition text-left">
+                <svg class="w-4 h-4 text-indigo-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/></svg>
+                <span class="sidebar-label font-medium truncate">Content Gap Matrix</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Group 3: Developer Utilities -->
+          <div class="nav-group">
+            <p class="sidebar-section-title px-2.5 mb-1.5 text-[10px] font-semibold uppercase tracking-widest text-slate-500">Developer Toolkit</p>
+            <div class="flex flex-col gap-1">
+              <button data-view="devtools" data-keywords="developer toolkit json-ld schema robots sitemap headers web vitals" onclick="switchView('devtools')" class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl border border-transparent text-sm text-slate-300 hover:text-white hover:bg-white/5 transition text-left">
+                <svg class="w-4 h-4 text-cyan-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                <span class="sidebar-label font-medium truncate">Dev SEO Utilities</span>
+              </button>
+            </div>
+          </div>
+        </nav>
+      </div>
+
+      <!-- Bottom Free Edition Badge -->
+      <div class="p-4 border-t border-slate-800/80">
+        <div class="sidebar-badge-full rounded-2xl p-3.5 bg-gradient-to-br from-sky-500/10 via-purple-500/10 to-emerald-500/10 border border-sky-400/20">
+          <div class="flex items-center gap-2 mb-1">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span class="text-xs font-semibold text-white">100% Free & Unlimited</span>
+          </div>
+          <p class="text-[11px] text-slate-400 leading-relaxed">
+            Built for Developers & SEO Enthusiasts. Zero credit caps, zero paywalls, instant local persistence.
+          </p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Shell -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Global Command Bar -->
+      <header class="sticky top-0 z-20 glass-panel border-b border-slate-800/80 px-4 lg:px-7 py-3">
+        <div class="max-w-[1520px] mx-auto flex flex-wrap items-center justify-between gap-3">
+          <!-- Left: Mobile Drawer Trigger + Target Search -->
+          <div class="flex items-center gap-2.5 flex-1 min-w-[260px] max-w-2xl">
+            <button onclick="toggleMobileSidebar(true)" class="lg:hidden p-2 rounded-xl bg-slate-900/80 border border-slate-700/70 text-slate-300 hover:text-white">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+            </button>
+
+            <form onsubmit="handleGlobalSearch(event)" class="relative flex-1 flex items-center">
+              <svg class="w-4 h-4 text-sky-400 absolute left-3.5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input id="globalTargetInput" type="text" value="github.com" placeholder="Enter domain or keyword (press / to focus)..." class="w-full bg-slate-950/75 border border-slate-700/70 focus:border-sky-400 rounded-xl pl-10 pr-24 py-2 text-sm text-white placeholder-slate-500 focus:outline-none font-mono">
+              <button type="submit" class="absolute right-1.5 px-3 py-1 rounded-lg btn-astral text-xs cursor-pointer">
+                Analyze
+              </button>
+            </form>
+          </div>
+
+          <!-- Center/Right: Preset Pills, Theme Switcher, Export -->
+          <div class="flex items-center gap-2 flex-wrap">
+            <!-- Quick Presets -->
+            <div class="hidden xl:flex items-center gap-1.5 bg-slate-950/50 border border-slate-800/90 rounded-xl p-1">
+              <span class="text-[10px] uppercase tracking-wider text-slate-500 px-2">Presets:</span>
+              <button onclick="setTargetDomain('github.com')" class="preset-btn text-xs font-mono px-2.5 py-1 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition">github.com</button>
+              <button onclick="setTargetDomain('vercel.com')" class="preset-btn text-xs font-mono px-2.5 py-1 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition">vercel.com</button>
+              <button onclick="setTargetDomain('openai.com')" class="preset-btn text-xs font-mono px-2.5 py-1 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition">openai.com</button>
+              <button onclick="setTargetDomain('stripe.com')" class="preset-btn text-xs font-mono px-2.5 py-1 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition">stripe.com</button>
+            </div>
+
+            <!-- Theme Switcher -->
+            <select id="themeSwitcher" onchange="switchTheme(this.value)" title="Switch Dream Palette" class="bg-slate-950/75 border border-slate-700/70 rounded-xl px-2.5 py-2 text-xs text-slate-200 focus:outline-none focus:border-sky-400 cursor-pointer">
+              <option value="astral">🌌 Astral Dream</option>
+              <option value="aurora">🌿 Lucid Aurora</option>
+              <option value="velvet">🔮 Velvet Dusk</option>
+            </select>
+
+            <!-- Export Report Dropdown/Buttons -->
+            <button onclick="exportCurrentReport('csv')" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-700/70 text-xs font-medium text-slate-200 transition cursor-pointer">
+              <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+              <span>CSV</span>
+            </button>
+            <button onclick="exportCurrentReport('json')" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-700/70 text-xs font-medium text-slate-200 transition cursor-pointer">
+              <svg class="w-3.5 h-3.5 text-purple-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7v8a2 2 0 002 2h6M8 7V5a2 2 0 012-2h4.586a1 1 0 01.707.293l4.414 4.414a1 1 0 01.293.707V15a2 2 0 01-2 2h-2"/></svg>
+              <span>JSON</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Workspace Viewport -->
+      <main class="flex-1 p-4 lg:p-7 max-w-[1520px] w-full mx-auto space-y-6">
+
+        <!-- =========================================================
+             VIEW 1: SITE EXPLORER / COMMAND DASHBOARD
+        ========================================================== -->
+        <section id="view-dashboard" class="tool-view space-y-6">
+          <!-- Context Banner -->
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <div class="flex items-center gap-2.5 flex-wrap">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-sky-500/15 text-sky-300 border border-sky-400/30">SITE EXPLORER</span>
+                <span class="text-xs text-slate-400">Subdomains • Live Index Telemetry</span>
+              </div>
+              <h1 class="text-2xl lg:text-3xl font-bold text-white mt-1 flex items-center gap-2.5">
+                <span id="dashDomainTitle" class="font-mono gradient-text">github.com</span>
+                <span class="text-xs font-normal px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">HTTPS • 200 OK</span>
+              </h1>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="switchView('audit')" class="px-3.5 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 text-xs font-medium text-sky-300 transition cursor-pointer">
+                Run Live HTML Audit →
+              </button>
+              <button onclick="switchView('keywords')" class="px-3.5 py-2 rounded-xl btn-astral text-xs cursor-pointer">
+                Explore Organic Keywords
+              </button>
+            </div>
+          </div>
+
+          <!-- 6 KPI Cards with Sparklines -->
+          <div id="kpiGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
+            <!-- Populated dynamically via JS -->
+          </div>
+
+          <!-- Main Interactive Dual-Axis Chart + Anchor/SERP Breakdown -->
+          <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+            <!-- Traffic & Keyword Growth Chart -->
+            <div class="xl:col-span-2 glass-panel rounded-2xl p-5 flex flex-col justify-between">
+              <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                <div>
+                  <h2 class="text-base font-semibold text-white">Organic Search Performance & AI Citations</h2>
+                  <p class="text-xs text-slate-400">Estimated monthly organic visits vs. ranking keyword footprint</p>
+                </div>
+                <div class="flex items-center gap-3">
+                  <div class="flex items-center gap-3 text-xs">
+                    <span class="flex items-center gap-1.5 text-sky-300"><span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>Organic Traffic</span>
+                    <span class="flex items-center gap-1.5 text-purple-300"><span class="w-2.5 h-2.5 rounded-full bg-purple-400"></span>Keywords</span>
+                  </div>
+                  <div class="flex bg-slate-950/70 border border-slate-800 rounded-xl p-0.5" id="timeframeButtons">
+                    <button onclick="setChartTimeframe('1M', this)" class="tf-btn px-2.5 py-1 rounded-lg text-xs text-slate-400 hover:text-white">1M</button>
+                    <button onclick="setChartTimeframe('6M', this)" class="tf-btn px-2.5 py-1 rounded-lg text-xs text-slate-400 hover:text-white">6M</button>
+                    <button onclick="setChartTimeframe('1Y', this)" class="tf-btn px-2.5 py-1 rounded-lg text-xs bg-sky-500/20 text-sky-300 font-medium">1Y</button>
+                    <button onclick="setChartTimeframe('ALL', this)" class="tf-btn px-2.5 py-1 rounded-lg text-xs text-slate-400 hover:text-white">ALL</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Interactive SVG Chart Container -->
+              <div class="relative w-full h-64 select-none" id="trafficChartContainer">
+                <svg id="trafficSvgChart" class="w-full h-full overflow-visible"></svg>
+                <div id="chartTooltip" class="pointer-events-none hidden absolute z-10 glass-panel rounded-xl px-3 py-2 text-xs shadow-xl border border-sky-400/40"></div>
+              </div>
+            </div>
+
+            <!-- Right Column: SERP Features & Intent Distribution -->
+            <div class="glass-panel rounded-2xl p-5 flex flex-col justify-between space-y-5">
+              <div>
+                <h2 class="text-base font-semibold text-white">Search Intent & SERP Footprint</h2>
+                <p class="text-xs text-slate-400">Keyword intent segmentation & rich snippet share</p>
+              </div>
+
+              <div id="intentDistributionBox" class="space-y-3">
+                <!-- Populated via JS -->
+              </div>
+
+              <div class="pt-3 border-t border-slate-800/80">
+                <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2.5">Top SERP Features Owned</h3>
+                <div id="serpFeaturesBox" class="grid grid-cols-2 gap-2">
+                  <!-- Populated via JS -->
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Top Organic Pages Table -->
+          <div class="glass-panel rounded-2xl overflow-hidden">
+            <div class="p-5 border-b border-slate-800/80 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="text-base font-semibold text-white">Top Performing Organic Pages</h2>
+                <p class="text-xs text-slate-400">Highest traffic landing pages with primary ranking keyword & traffic value</p>
+              </div>
+              <span class="text-xs font-mono text-slate-400" id="topPagesCount">Showing top 6 URLs</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-slate-800/80 text-[11px] font-semibold uppercase tracking-wider text-slate-400 bg-slate-950/40">
+                    <th class="py-3 px-4">Target URL</th>
+                    <th class="py-3 px-4">Est. Traffic</th>
+                    <th class="py-3 px-4">Traffic Value</th>
+                    <th class="py-3 px-4">Keywords</th>
+                    <th class="py-3 px-4">Top Keyword</th>
+                    <th class="py-3 px-4 text-right">Pos.</th>
+                  </tr>
+                </thead>
+                <tbody id="topPagesTbody" class="divide-y divide-slate-800/60 text-sm">
+                  <!-- Populated via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- =========================================================
+             VIEW 2: KEYWORDS EXPLORER (KEYWORD MAGIC TOOL)
+        ========================================================== -->
+        <section id="view-keywords" class="tool-view hidden space-y-6">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-purple-500/15 text-purple-300 border border-purple-400/30">KEYWORD MAGIC ENGINE</span>
+              <h1 class="text-2xl font-bold text-white mt-1">Keywords Explorer</h1>
+              <p class="text-xs text-slate-400">Generate long-tail variations, semantic clusters, KD% scores, CPC & SERP features.</p>
+            </div>
+          </div>
+
+          <!-- Seed Keyword Search & Filters -->
+          <div class="glass-panel rounded-2xl p-4">
+            <form onsubmit="runKeywordExplorer(event)" class="grid grid-cols-1 md:grid-cols-12 gap-3">
+              <div class="md:col-span-5 relative">
+                <input id="kwSeedInput" type="text" value="developer tools" placeholder="Enter seed keyword (e.g., nextjs seo, rust web framework)..." class="w-full bg-slate-950/75 border border-slate-700/80 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-purple-400">
+              </div>
+              <div class="md:col-span-2">
+                <select id="kwCountrySelect" onchange="runKeywordExplorer()" class="w-full bg-slate-950/75 border border-slate-700/80 rounded-xl px-3 py-2.5 text-sm text-slate-200 focus:outline-none focus:border-purple-400">
+                  <option value="US">🇺🇸 United States</option>
+                  <option value="GB">🇬🇧 United Kingdom</option>
+                  <option value="DE">🇩🇪 Germany</option>
+                  <option value="IN">🇮🇳 India</option>
+                  <option value="GLOBAL">🌐 Global Index</option>
+                </select>
+              </div>
+              <div class="md:col-span-2">
+                <select id="kwIntentSelect" onchange="runKeywordExplorer()" class="w-full bg-slate-950/75 border border-slate-700/80 rounded-xl px-3 py-2.5 text-sm text-slate-200 focus:outline-none focus:border-purple-400">
+                  <option value="ALL">All Intents</option>
+                  <option value="Informational">Informational (I)</option>
+                  <option value="Commercial">Commercial (C)</option>
+                  <option value="Transactional">Transactional (T)</option>
+                  <option value="Navigational">Navigational (N)</option>
+                </select>
+              </div>
+              <div class="md:col-span-3 flex gap-2">
+                <button type="submit" class="flex-1 btn-astral rounded-xl py-2.5 px-4 text-sm cursor-pointer">
+                  Discover Keywords
+                </button>
+              </div>
+            </form>
+
+            <!-- Summary Strip -->
+            <div id="kwSummaryStrip" class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4 pt-4 border-t border-slate-800/80">
+              <!-- Populated via JS -->
+            </div>
+          </div>
+
+          <!-- Keywords Table -->
+          <div class="glass-panel rounded-2xl overflow-hidden">
+            <div class="p-4 border-b border-slate-800/80 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-2">
+                <span class="text-sm font-semibold text-white">Keyword Ideas</span>
+                <span id="kwCountBadge" class="text-xs font-mono px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300">28 keywords</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <select id="kwSortSelect" onchange="renderKeywordsTable()" class="bg-slate-950/70 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-300">
+                  <option value="volume">Sort: Search Volume ↓</option>
+                  <option value="kd_asc">Sort: Easiest KD% ↑</option>
+                  <option value="cpc">Sort: Highest CPC ↓</option>
+                  <option value="tp">Sort: Traffic Potential ↓</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-slate-800/80 text-[11px] font-semibold uppercase tracking-wider text-slate-400 bg-slate-950/40">
+                    <th class="py-3 px-4">Keyword</th>
+                    <th class="py-3 px-4">Intent</th>
+                    <th class="py-3 px-4">Volume</th>
+                    <th class="py-3 px-4">KD %</th>
+                    <th class="py-3 px-4">CPC</th>
+                    <th class="py-3 px-4">Traffic Pot.</th>
+                    <th class="py-3 px-4">SERP Features</th>
+                    <th class="py-3 px-4 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="keywordsTbody" class="divide-y divide-slate-800/60 text-sm">
+                  <!-- Populated via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- =========================================================
+             VIEW 3: BACKLINK & AUTHORITY ANALYZER
+        ========================================================== -->
+        <section id="view-backlinks" class="tool-view hidden space-y-6">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">LINK GRAPH EXPLORER</span>
+              <h1 class="text-2xl font-bold text-white mt-1">Backlink & Authority Profile: <span id="blDomainHeader" class="font-mono text-emerald-300">github.com</span></h1>
+              <p class="text-xs text-slate-400">Referring domains, link attribute breakdown, anchor text cloud, and live link table.</p>
+            </div>
+          </div>
+
+          <!-- Top Link Metrics + Anchor Cloud -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Link Attributes Ratio -->
+            <div class="glass-panel rounded-2xl p-5 space-y-4">
+              <h2 class="text-base font-semibold text-white">Link Attribute Breakdown</h2>
+              <div id="linkRatioStats" class="space-y-3">
+                <!-- Populated via JS -->
+              </div>
+            </div>
+
+            <!-- Anchor Text Cloud -->
+            <div class="lg:col-span-2 glass-panel rounded-2xl p-5 flex flex-col justify-between">
+              <div>
+                <h2 class="text-base font-semibold text-white">Top Anchor Text Distribution</h2>
+                <p class="text-xs text-slate-400 mb-4">Most frequent anchor phrases linking to <span class="font-mono text-slate-300" id="blAnchorDomain">github.com</span></p>
+              </div>
+              <div id="anchorCloudBox" class="flex flex-wrap gap-2.5">
+                <!-- Populated via JS -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Referring Pages Table -->
+          <div class="glass-panel rounded-2xl overflow-hidden">
+            <div class="p-4 border-b border-slate-800/80 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-2">
+                <button onclick="filterBacklinks('ALL', this)" class="bl-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">All Links</button>
+                <button onclick="filterBacklinks('Dofollow', this)" class="bl-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white">Dofollow</button>
+                <button onclick="filterBacklinks('Nofollow', this)" class="bl-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white">Nofollow</button>
+              </div>
+              <input id="blSearchInput" type="text" oninput="renderBacklinksTable()" placeholder="Filter referring domain or anchor..." class="bg-slate-950/75 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-emerald-400 w-64">
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-slate-800/80 text-[11px] font-semibold uppercase tracking-wider text-slate-400 bg-slate-950/40">
+                    <th class="py-3 px-4">Referring Page</th>
+                    <th class="py-3 px-4">DR</th>
+                    <th class="py-3 px-4">UR</th>
+                    <th class="py-3 px-4">Anchor & Target URL</th>
+                    <th class="py-3 px-4">Type</th>
+                    <th class="py-3 px-4 text-right">First Seen</th>
+                  </tr>
+                </thead>
+                <tbody id="backlinksTbody" class="divide-y divide-slate-800/60 text-sm">
+                  <!-- Populated via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- =========================================================
+             VIEW 4: LIVE ON-PAGE & TECHNICAL SITE AUDIT (REAL PARSER)
+        ========================================================== -->
+        <section id="view-audit" class="tool-view hidden space-y-6">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-amber-500/15 text-amber-300 border border-amber-400/30">REAL DOM & CRAWLER ENGINE</span>
+              <h1 class="text-2xl font-bold text-white mt-1">Live On-Page & Technical Site Audit</h1>
+              <p class="text-xs text-slate-400">Fetch any live public URL via CORS proxy OR paste raw HTML source to inspect real meta tags, headings, JSON-LD, links, and alt attributes.</p>
+            </div>
+            <button onclick="loadSampleAuditHtml()" class="px-3.5 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-xs text-amber-300 cursor-pointer">
+              Load Sample HTML Payload
+            </button>
+          </div>
+
+          <!-- Dual Input Panel: Live URL Fetcher + Raw HTML Source -->
+          <div class="glass-panel rounded-2xl p-5 space-y-4">
+            <div class="flex flex-col sm:flex-row gap-2.5">
+              <input id="auditUrlInput" type="url" value="https://example.com" placeholder="https://your-site.com/page" class="flex-1 bg-slate-950/80 border border-slate-700/80 rounded-xl px-4 py-2.5 text-sm font-mono text-white focus:outline-none focus:border-amber-400">
+              <button id="fetchUrlBtn" onclick="fetchAndAuditLiveUrl()" class="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-semibold text-sm transition cursor-pointer shrink-0">
+                Fetch Live URL & Audit
+              </button>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label class="text-xs font-medium text-slate-300">Or Paste Raw HTML Source Code Directly (100% Client-Side DOMParser):</label>
+                <span id="auditStatusText" class="text-xs font-mono text-slate-400">Ready to inspect</span>
+              </div>
+              <textarea id="auditHtmlTextarea" rows="6" class="w-full bg-slate-950/80 border border-slate-800 rounded-xl p-3.5 text-xs font-mono text-slate-200 focus:outline-none focus:border-sky-400" placeholder="<!DOCTYPE html><html><head><title>...</title></head><body>...</body></html>"></textarea>
+            </div>
+
+            <div class="flex justify-end">
+              <button onclick="runHtmlAudit()" class="btn-astral px-6 py-2.5 rounded-xl text-sm cursor-pointer">
+                Run Deep HTML Audit
+              </button>
+            </div>
+          </div>
+
+          <!-- Audit Results Dashboard -->
+          <div id="auditResultsWrapper" class="space-y-6">
+            <!-- Populated via JS -->
+          </div>
+        </section>
+
+        <!-- =========================================================
+             VIEW 5: RANK TRACKER & SERP SIMULATOR
+        ========================================================== -->
+        <section id="view-ranktracker" class="tool-view hidden space-y-6">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-pink-500/15 text-pink-300 border border-pink-400/30">POSITION MONITOR & PIXEL LAB</span>
+              <h1 class="text-2xl font-bold text-white mt-1">Rank Tracker & Live SERP Snippet Simulator</h1>
+              <p class="text-xs text-slate-400">Track keyword positions with localStorage persistence & preview Google Desktop/Mobile/AI Overview snippets.</p>
+            </div>
+            <button onclick="simulateDailyCrawl()" class="btn-astral px-4 py-2 rounded-xl text-xs cursor-pointer flex items-center gap-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+              <span>Run Daily SERP Crawl</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+            <!-- Left 7 Cols: Tracked Keywords Table -->
+            <div class="xl:col-span-7 glass-panel rounded-2xl overflow-hidden flex flex-col">
+              <div class="p-4 border-b border-slate-800/80">
+                <form onsubmit="addTrackedKeyword(event)" class="flex flex-col sm:flex-row gap-2">
+                  <input id="rtNewKwInput" type="text" required placeholder="Add keyword to track (e.g., open source analytics)..." class="flex-1 bg-slate-950/80 border border-slate-700/80 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-pink-400">
+                  <input id="rtNewDomainInput" type="text" value="github.com" placeholder="Domain" class="sm:w-36 bg-slate-950/80 border border-slate-700/80 rounded-xl px-3 py-2 text-xs font-mono text-slate-200 focus:outline-none focus:border-pink-400">
+                  <button type="submit" class="px-4 py-2 rounded-xl bg-pink-500/20 hover:bg-pink-500/30 border border-pink-400/40 text-pink-200 text-xs font-semibold cursor-pointer">
+                    + Track
+                  </button>
+                </form>
+              </div>
+
+              <div class="overflow-x-auto flex-1">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="border-b border-slate-800/80 text-[11px] font-semibold uppercase tracking-wider text-slate-400 bg-slate-950/40">
+                      <th class="py-3 px-4">Keyword</th>
+                      <th class="py-3 px-4">Domain</th>
+                      <th class="py-3 px-4">Pos.</th>
+                      <th class="py-3 px-4">24h Δ</th>
+                      <th class="py-3 px-4">Volume</th>
+                      <th class="py-3 px-4 text-right">Remove</th>
+                    </tr>
+                  </thead>
+                  <tbody id="rankTrackerTbody" class="divide-y divide-slate-800/60 text-sm">
+                    <!-- Populated via JS -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Right 5 Cols: Google SERP & AI Snippet Simulator -->
+            <div class="xl:col-span-5 glass-panel rounded-2xl p-5 space-y-4">
+              <div class="flex items-center justify-between">
+                <h2 class="text-base font-semibold text-white">Google SERP Snippet Simulator</h2>
+                <div class="flex bg-slate-950/70 border border-slate-800 rounded-lg p-0.5">
+                  <button id="serpDesktopBtn" onclick="setSerpDevice('desktop')" class="px-2.5 py-1 rounded text-xs bg-sky-500/20 text-sky-300">Desktop</button>
+                  <button id="serpMobileBtn" onclick="setSerpDevice('mobile')" class="px-2.5 py-1 rounded text-xs text-slate-400">Mobile</button>
+                </div>
+              </div>
+
+              <div class="space-y-3">
+                <div>
+                  <div class="flex justify-between text-xs mb-1">
+                    <span class="text-slate-400">SEO Title Tag</span>
+                    <span id="serpTitleCounter" class="font-mono text-emerald-400">54 / 60 chars (512px)</span>
+                  </div>
+                  <input id="serpTitleInput" type="text" oninput="updateSerpPreview()" value="GitHub · Build and ship software on a single, collaborative platform" class="w-full bg-slate-950/80 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-400">
+                  <div class="w-full h-1.5 bg-slate-900 rounded-full mt-1.5 overflow-hidden">
+                    <div id="serpTitleBar" class="h-full bg-emerald-400 transition-all" style="width: 82%"></div>
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-xs text-slate-400 mb-1">Display URL / Breadcrumb</label>
+                  <input id="serpUrlInput" type="text" oninput="updateSerpPreview()" value="https://github.com › enterprise › developer-platform" class="w-full bg-slate-950/80 border border-slate-800 rounded-xl px-3 py-2 text-xs font-mono text-slate-200 focus:outline-none focus:border-sky-400">
+                </div>
+
+                <div>
+                  <div class="flex justify-between text-xs mb-1">
+                    <span class="text-slate-400">Meta Description</span>
+                    <span id="serpDescCounter" class="font-mono text-emerald-400">148 / 160 chars</span>
+                  </div>
+                  <textarea id="serpDescInput" rows="3" oninput="updateSerpPreview()" class="w-full bg-slate-950/80 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-sky-400">Join the world's most widely adopted AI-powered developer platform where millions of developers collaborate, review code, and ship secure software.</textarea>
+                  <div class="w-full h-1.5 bg-slate-900 rounded-full mt-1.5 overflow-hidden">
+                    <div id="serpDescBar" class="h-full bg-emerald-400 transition-all" style="width: 90%"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Realistic Google SERP Card Preview -->
+              <div class="pt-3 border-t border-slate-800/80">
+                <p class="text-[11px] uppercase tracking-wider text-slate-500 mb-2">Live Search Engine Result Preview</p>
+                <div id="serpPreviewBox" class="rounded-xl bg-[#111526] border border-slate-800 p-4 space-y-1.5 transition-all">
+                  <div class="flex items-center gap-2.5">
+                    <div class="w-6 h-6 rounded-full bg-slate-800 flex items-center justify-center text-[11px] font-bold text-sky-400">G</div>
+                    <div class="leading-tight">
+                      <div class="text-xs text-slate-200 font-medium" id="serpPreviewSiteName">GitHub</div>
+                      <div class="text-[11px] text-slate-400 truncate max-w-[280px]" id="serpPreviewUrl">https://github.com › enterprise › developer-platform</div>
+                    </div>
+                  </div>
+                  <h3 id="serpPreviewTitle" class="text-[#8ab4f8] hover:underline text-base font-medium leading-snug cursor-pointer">
+                    GitHub · Build and ship software on a single, collaborative platform
+                  </h3>
+                  <p id="serpPreviewDesc" class="text-xs text-slate-300 leading-relaxed">
+                    Join the world's most widely adopted AI-powered developer platform where millions of developers collaborate, review code, and ship secure software.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =========================================================
+             VIEW 6: CONTENT GAP & COMPETITOR MATRIX
+        ========================================================== -->
+        <section id="view-contentgap" class="tool-view hidden space-y-6">
+          <div>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-indigo-500/15 text-indigo-300 border border-indigo-400/30">COMPETITIVE INTERSECTION</span>
+            <h1 class="text-2xl font-bold text-white mt-1">Content Gap & Competitor Matrix</h1>
+            <p class="text-xs text-slate-400">Discover high-value keywords your competitors rank for that your domain is missing.</p>
+          </div>
+
+          <div class="glass-panel rounded-2xl p-5">
+            <form onsubmit="runContentGap(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+              <div>
+                <label class="block text-[11px] text-sky-300 font-mono mb-1">Your Domain</label>
+                <input id="cgTargetDomain" type="text" value="github.com" class="w-full bg-slate-950/80 border border-sky-500/40 rounded-xl px-3 py-2 text-xs font-mono text-white">
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-400 font-mono mb-1">Competitor 1</label>
+                <input id="cgComp1" type="text" value="gitlab.com" class="w-full bg-slate-950/80 border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono text-slate-200">
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-400 font-mono mb-1">Competitor 2</label>
+                <input id="cgComp2" type="text" value="bitbucket.org" class="w-full bg-slate-950/80 border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono text-slate-200">
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-400 font-mono mb-1">Competitor 3</label>
+                <input id="cgComp3" type="text" value="vercel.com" class="w-full bg-slate-950/80 border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono text-slate-200">
+              </div>
+              <div class="flex items-end">
+                <button type="submit" class="w-full btn-astral py-2 px-4 rounded-xl text-xs cursor-pointer">
+                  Find Content Gaps
+                </button>
+              </div>
+            </form>
+
+            <!-- Authority Visual Bars -->
+            <div id="cgComparisonBars" class="grid grid-cols-1 md:grid-cols-4 gap-4 mt-5 pt-5 border-t border-slate-800/80">
+              <!-- Populated via JS -->
+            </div>
+          </div>
+
+          <!-- Content Gap Opportunities Table -->
+          <div class="glass-panel rounded-2xl overflow-hidden">
+            <div class="p-4 border-b border-slate-800/80 flex items-center justify-between">
+              <h2 class="text-sm font-semibold text-white">Missing Keyword Opportunities (Competitors Rank Top 10, You Don't)</h2>
+              <span class="text-xs font-mono text-indigo-300" id="cgOpportunityCount">14 gap opportunities</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-slate-800/80 text-[11px] font-semibold uppercase tracking-wider text-slate-400 bg-slate-950/40">
+                    <th class="py-3 px-4">Missing Keyword</th>
+                    <th class="py-3 px-4">Volume</th>
+                    <th class="py-3 px-4">KD %</th>
+                    <th class="py-3 px-4" id="cgThYou">Your Pos</th>
+                    <th class="py-3 px-4" id="cgThC1">Comp 1</th>
+                    <th class="py-3 px-4" id="cgThC2">Comp 2</th>
+                    <th class="py-3 px-4" id="cgThC3">Comp 3</th>
+                    <th class="py-3 px-4 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="contentGapTbody" class="divide-y divide-slate-800/60 text-sm">
+                  <!-- Populated via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- =========================================================
+             VIEW 7: DEVELOPER SEO TOOLKIT
+        ========================================================== -->
+        <section id="view-devtools" class="tool-view hidden space-y-6">
+          <div>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-cyan-500/15 text-cyan-300 border border-cyan-400/30">DEVELOPER UTILITIES</span>
+            <h1 class="text-2xl font-bold text-white mt-1">Developer SEO Toolkit</h1>
+            <p class="text-xs text-slate-400">Zero-boilerplate generators for JSON-LD Structured Data, XML Sitemaps, Robots.txt & Core Web Vitals budgets.</p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Tool A: JSON-LD Schema Markup Generator -->
+            <div class="glass-panel rounded-2xl p-5 flex flex-col justify-between space-y-4">
+              <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                  <h2 class="text-base font-semibold text-white">1. JSON-LD Schema Generator</h2>
+                  <select id="schemaTypeSelect" onchange="generateSchemaMarkup()" class="bg-slate-950/80 border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-cyan-300">
+                    <option value="SoftwareApplication">SoftwareApplication</option>
+                    <option value="Article">TechArticle / Blog</option>
+                    <option value="FAQPage">FAQPage</option>
+                    <option value="Organization">Organization</option>
+                  </select>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <input id="schemaNameInput" type="text" oninput="generateSchemaMarkup()" value="Hemake SEO Platform" placeholder="Entity / App Name" class="bg-slate-950/80 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white">
+                  <input id="schemaUrlInput" type="text" oninput="generateSchemaMarkup()" value="https://hemake.dev" placeholder="Canonical URL" class="bg-slate-950/80 border border-slate-800 rounded-xl px-3 py-2 text-xs font-mono text-slate-200">
+                </div>
+                <input id="schemaDescInput" type="text" oninput="generateSchemaMarkup()" value="Free open-access SEO intelligence and technical site audit platform for developers." placeholder="Description" class="w-full bg-slate-950/80 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-200">
+              </div>
+
+              <div class="relative">
+                <pre id="schemaOutputCode" class="bg-slate-950/90 border border-slate-800 rounded-xl p-3.5 text-xs font-mono text-emerald-300 overflow-x-auto max-h-60"></pre>
+                <button onclick="copyTextFromElement('schemaOutputCode', 'JSON-LD Schema copied!')" class="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] text-white cursor-pointer">
+                  Copy Script
+                </button>
+              </div>
+            </div>
+
+            <!-- Tool B: Robots.txt & XML Sitemap Generator -->
+            <div class="glass-panel rounded-2xl p-5 flex flex-col justify-between space-y-4">
+              <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                  <h2 class="text-base font-semibold text-white">2. Robots.txt & XML Sitemap Builder</h2>
+                  <div class="flex gap-1.5">
+                    <button onclick="downloadTextFile('robots.txt', document.getElementById('robotsOutputCode').textContent)" class="px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-300 text-[11px] hover:bg-sky-500/30 cursor-pointer">Download robots.txt</button>
+                    <button onclick="downloadXmlSitemap()" class="px-2.5 py-1 rounded-lg bg-purple-500/20 text-purple-300 text-[11px] hover:bg-purple-500/30 cursor-pointer">Download sitemap.xml</button>
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap gap-3 text-xs text-slate-300">
+                  <label class="flex items-center gap-1.5 cursor-pointer">
+                    <input id="allowAiBots" type="checkbox" checked onchange="generateRobotsAndSitemap()" class="accent-sky-400">
+                    <span>Allow GPTBot & PerplexityBot</span>
+                  </label>
+                  <label class="flex items-center gap-1.5 cursor-pointer">
+                    <input id="blockAdminPaths" type="checkbox" checked onchange="generateRobotsAndSitemap()" class="accent-sky-400">
+                    <span>Disallow /admin & /api</span>
+                  </label>
+                </div>
+
+                <textarea id="sitemapRoutesInput" rows="2" oninput="generateRobotsAndSitemap()" class="w-full bg-slate-950/80 border border-slate-800 rounded-xl p-2.5 text-xs font-mono text-slate-200" placeholder="/, /docs, /pricing, /blog">/, /docs, /features, /changelog, /blog</textarea>
+              </div>
+
+              <div class="relative">
+                <pre id="robotsOutputCode" class="bg-slate-950/90 border border-slate-800 rounded-xl p-3.5 text-xs font-mono text-sky-300 overflow-x-auto max-h-52"></pre>
+                <button onclick="copyTextFromElement('robotsOutputCode', 'robots.txt copied!')" class="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] text-white cursor-pointer">
+                  Copy
+                </button>
+              </div>
+            </div>
+
+            <!-- Tool C: Core Web Vitals & Performance Budget Simulator -->
+            <div class="lg:col-span-2 glass-panel rounded-2xl p-5">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <div>
+                  <h2 class="text-base font-semibold text-white">3. Core Web Vitals & SEO Ranking Impact Calculator</h2>
+                  <p class="text-xs text-slate-400">Adjust LCP, INP, and CLS metrics to evaluate Google Page Experience pass/fail thresholds.</p>
+                </div>
+                <span id="cwvOverallBadge" class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">PASSED (96/100)</span>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                <div class="bg-slate-950/60 border border-slate-800/80 rounded-xl p-4">
+                  <div class="flex justify-between text-xs mb-2">
+                    <span class="text-slate-300 font-medium">LCP (Largest Contentful Paint)</span>
+                    <span id="lcpValLabel" class="font-mono text-emerald-400">1.4s</span>
+                  </div>
+                  <input id="lcpSlider" type="range" min="0.5" max="6.0" step="0.1" value="1.4" oninput="updateCwvCalculator()" class="w-full accent-sky-400 cursor-pointer">
+                  <p class="text-[11px] text-slate-500 mt-1">Target: ≤ 2.5s (Good)</p>
+                </div>
+
+                <div class="bg-slate-950/60 border border-slate-800/80 rounded-xl p-4">
+                  <div class="flex justify-between text-xs mb-2">
+                    <span class="text-slate-300 font-medium">INP (Interaction to Next Paint)</span>
+                    <span id="inpValLabel" class="font-mono text-emerald-400">95ms</span>
+                  </div>
+                  <input id="inpSlider" type="range" min="20" max="800" step="10" value="95" oninput="updateCwvCalculator()" class="w-full accent-purple-400 cursor-pointer">
+                  <p class="text-[11px] text-slate-500 mt-1">Target: ≤ 200ms (Good)</p>
+                </div>
+
+                <div class="bg-slate-950/60 border border-slate-800/80 rounded-xl p-4">
+                  <div class="flex justify-between text-xs mb-2">
+                    <span class="text-slate-300 font-medium">CLS (Cumulative Layout Shift)</span>
+                    <span id="clsValLabel" class="font-mono text-emerald-400">0.03</span>
+                  </div>
+                  <input id="clsSlider" type="range" min="0" max="0.5" step="0.01" value="0.03" oninput="updateCwvCalculator()" class="w-full accent-emerald-400 cursor-pointer">
+                  <p class="text-[11px] text-slate-500 mt-1">Target: ≤ 0.10 (Good)</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // STATE & DETERMINISTIC SEED ENGINE
+    // =========================================================================
+    const state = {
+      domain: 'github.com',
+      activeView: 'dashboard',
+      timeframe: '1Y',
+      backlinkFilter: 'ALL',
+      serpDevice: 'desktop',
+      keywordsData: [],
+      backlinksData: [],
+      trackedKeywords: [],
+      contentGapData: [],
+      auditReport: null
+    };
+
+    // Deterministic string hash so every domain produces consistent, realistic metrics
+    function hashString(str) {
+      let h = 2166136261 >>> 0;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return h >>> 0;
+    }
+
+    function seededRandom(seed) {
+      let s = seed >>> 0;
+      return function () {
+        s = (s * 1664525 + 1013904223) >>> 0;
+        return s / 4294967296;
+      };
+    }
+
+    function formatCompact(num) {
+      if (num >= 1_000_000_000) return (num / 1_000_000_000).toFixed(2) + 'B';
+      if (num >= 1_000_000) return (num / 1_000_000).toFixed(2) + 'M';
+      if (num >= 1_000) return (num / 1_000).toFixed(1) + 'K';
+      return num.toString();
+    }
+
+    function sanitizeDomain(input) {
+      return input.trim().toLowerCase()
+        .replace(/^https?:\/\//, '')
+        .replace(/^www\./, '')
+        .split('/')[0]
+        .split('?')[0] || 'github.com';
+    }
+
+    // Known major tech presets for extra realism
+    const PRESET_PROFILES = {
+      'github.com': { dr: 96, as: 94, traffic: 148200000, keywords: 18400000, backlinks: 892000000, refDomains: 4120000, aiVis: 94 },
+      'vercel.com': { dr: 91, as: 86, traffic: 6840000, keywords: 920000, backlinks: 42800000, refDomains: 185000, aiVis: 89 },
+      'openai.com': { dr: 94, as: 92, traffic: 94500000, keywords: 6400000, backlinks: 315000000, refDomains: 1290000, aiVis: 99 },
+      'stripe.com': { dr: 93, as: 90, traffic: 19400000, keywords: 2450000, backlinks: 118000000, refDomains: 640000, aiVis: 91 }
+    };
+
+    function getDomainProfile(domain) {
+      if (PRESET_PROFILES[domain]) return PRESET_PROFILES[domain];
+      const rng = seededRandom(hashString(domain));
+      const dr = Math.floor(28 + rng() * 64);
+      const as = Math.max(15, Math.min(98, dr + Math.floor((rng() - 0.5) * 10)));
+      const traffic = Math.floor(Math.pow(dr, 3.3) * (0.6 + rng() * 1.4));
+      const keywords = Math.floor(traffic * (0.14 + rng() * 0.25));
+      const refDomains = Math.floor(Math.pow(dr, 2.55) * (0.8 + rng()));
+      const backlinks = Math.floor(refDomains * (14 + rng() * 45));
+      const aiVis = Math.min(98, Math.floor(dr * 0.85 + rng() * 15));
+      return { dr, as, traffic, keywords, backlinks, refDomains, aiVis };
+    }
+
+    // =========================================================================
+    // NAVIGATION, SIDEBAR & THEME CONTROLS
+    // =========================================================================
+    function switchView(viewId) {
+      state.activeView = viewId;
+      document.querySelectorAll('.tool-view').forEach(el => el.classList.add('hidden'));
+      const target = document.getElementById(`view-${viewId}`);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.view === viewId);
+      });
+
+      toggleMobileSidebar(false);
+    }
+
+    function toggleSidebarCollapse() {
+      document.getElementById('appShell').classList.toggle('sidebar-collapsed');
+    }
+
+    function toggleMobileSidebar(open) {
+      const sb = document.getElementById('sidebar');
+      const ov = document.getElementById('mobileOverlay');
+      if (open) {
+        sb.classList.remove('-translate-x-full');
+        ov.classList.remove('hidden');
+      } else {
+        sb.classList.add('-translate-x-full');
+        ov.classList.add('hidden');
+      }
+    }
+
+    function filterSidebarTools(query) {
+      const q = query.trim().toLowerCase();
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        const text = (btn.textContent + ' ' + (btn.dataset.keywords || '')).toLowerCase();
+        btn.style.display = text.includes(q) ? 'flex' : 'none';
+      });
+    }
+
+    function switchTheme(themeName) {
+      document.body.setAttribute('data-theme', themeName);
+      renderTrafficChart();
+      showToast(`Switched theme to ${themeName.toUpperCase()}`, 'info');
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const borderColor = type === 'error' ? 'border-rose-400/50 text-rose-200' : 'border-sky-400/50 text-white';
+      toast.className = `pointer-events-auto glass-panel ${borderColor} px-4 py-2.5 rounded-xl text-xs font-medium shadow-2xl flex items-center gap-2 transition-all duration-300 translate-y-2 opacity-0`;
+      toast.innerHTML = `<span class="w-2 h-2 rounded-full ${type === 'error' ? 'bg-rose-400' : 'bg-emerald-400'}"></span><span>${message}</span>`;
+      container.appendChild(toast);
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+
+    // Keyboard shortcut '/' to focus global search
+    document.addEventListener('keydown', (e) => {
+      if (e.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) {
+        e.preventDefault();
+        document.getElementById('globalTargetInput').focus();
+      }
+    });
+
+    // =========================================================================
+    // GLOBAL TARGET UPDATE
+    // =========================================================================
+    function handleGlobalSearch(e) {
+      e.preventDefault();
+      const raw = document.getElementById('globalTargetInput').value.trim();
+      if (!raw) return;
+
+      // If user entered a multi-word keyword without dots, jump to Keyword Explorer
+      if (!raw.includes('.') && raw.includes(' ')) {
+        document.getElementById('kwSeedInput').value = raw;
+        runKeywordExplorer();
+        switchView('keywords');
+        showToast(`Exploring keywords for "${raw}"`);
+        return;
+      }
+
+      setTargetDomain(raw);
+    }
+
+    function setTargetDomain(rawDomain) {
+      const clean = sanitizeDomain(rawDomain);
+      state.domain = clean;
+      document.getElementById('globalTargetInput').value = clean;
+      document.getElementById('dashDomainTitle').textContent = clean;
+      document.getElementById('blDomainHeader').textContent = clean;
+      document.getElementById('blAnchorDomain').textContent = clean;
+      document.getElementById('cgTargetDomain').value = clean;
+      document.getElementById('auditUrlInput').value = `https://${clean}`;
+
+      renderDashboard();
+      generateBacklinksForDomain(clean);
+      runContentGap();
+      showToast(`Loaded Astral Intelligence for ${clean}`);
+    }
+
+    // =========================================================================
+    // 1. SITE EXPLORER / COMMAND DASHBOARD
+    // =========================================================================
+    function renderDashboard() {
+      const profile = getDomainProfile(state.domain);
+      const rng = seededRandom(hashString(state.domain + '_kpi'));
+
+      const kpis = [
+        { label: 'Domain Rating', val: profile.dr, suffix: '/100', delta: `+${(1 + rng() * 3).toFixed(1)}`, color: '#38bdf8', pts: [62, 65, 64, 68, 70, 72, profile.dr] },
+        { label: 'Authority Score', val: profile.as, suffix: '/100', delta: `+${(0.5 + rng() * 2.5).toFixed(1)}`, color: '#a855f7', pts: [58, 60, 63, 62, 66, 68, profile.as] },
+        { label: 'Organic Traffic', val: formatCompact(profile.traffic), suffix: '/mo', delta: `+${(4.2 + rng() * 14).toFixed(1)}%`, color: '#34d399', pts: [40, 48, 52, 61, 69, 78, 88] },
+        { label: 'Organic Keywords', val: formatCompact(profile.keywords), suffix: '', delta: `+${(3.1 + rng() * 11).toFixed(1)}%`, color: '#38bdf8', pts: [35, 42, 46, 55, 63, 74, 85] },
+        { label: 'Ref. Domains', val: formatCompact(profile.refDomains), suffix: '', delta: `+${formatCompact(Math.floor(profile.refDomains * 0.04))}`, color: '#f472b6', pts: [50, 54, 59, 63, 68, 74, 80] },
+        { label: 'AI Overview Visibility', val: profile.aiVis + '%', suffix: '', delta: '+12.4%', color: '#fbbf24', pts: [30, 38, 49, 58, 71, 82, profile.aiVis] }
+      ];
+
+      document.getElementById('kpiGrid').innerHTML = kpis.map(k => {
+        const spark = buildSparklineSvg(k.pts, k.color);
+        return `
+          <div class="glass-panel glass-panel-hover rounded-2xl p-4 flex flex-col justify-between">
+            <div class="flex items-center justify-between text-xs text-slate-400">
+              <span>${k.label}</span>
+              <span class="font-mono text-[11px] text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded">${k.delta}</span>
+            </div>
+            <div class="mt-2 flex items-end justify-between gap-2">
+              <div>
+                <span class="text-2xl font-bold text-white tracking-tight">${k.val}</span>
+                <span class="text-xs text-slate-500 font-mono">${k.suffix}</span>
+              </div>
+              <div class="w-20 h-9 shrink-0">${spark}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      renderTrafficChart();
+      renderIntentAndSerp(profile);
+      renderTopPages(profile);
+    }
+
+    function buildSparklineSvg(points, strokeColor) {
+      const w = 80, h = 36;
+      const min = Math.min(...points), max = Math.max(...points);
+      const range = max - min || 1;
+      const coords = points.map((p, i) => {
+        const x = (i / (points.length - 1)) * w;
+        const y = h - 4 - ((p - min) / range) * (h - 8);
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      });
+      return `
+        <svg viewBox="0 0 ${w} ${h}" class="w-full h-full overflow-visible">
+          <polyline fill="none" stroke="${strokeColor}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="${coords.join(' ')}" />
+        </svg>
+      `;
+    }
+
+    function setChartTimeframe(tf, btn) {
+      state.timeframe = tf;
+      document.querySelectorAll('.tf-btn').forEach(b => {
+        b.classList.remove('bg-sky-500/20', 'text-sky-300', 'font-medium');
+        b.classList.add('text-slate-400');
+      });
+      btn.classList.add('bg-sky-500/20', 'text-sky-300', 'font-medium');
+      btn.classList.remove('text-slate-400');
+      renderTrafficChart();
+    }
+
+    function renderTrafficChart() {
+      const svg = document.getElementById('trafficSvgChart');
+      const container = document.getElementById('trafficChartContainer');
+      const tooltip = document.getElementById('chartTooltip');
+      const profile = getDomainProfile(state.domain);
+      const rng = seededRandom(hashString(state.domain + state.timeframe));
+
+      const labelsMap = {
+        '1M': ['W1', 'W2', 'W3', 'W4'],
+        '6M': ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+        '1Y': ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+        'ALL': ['2021', '2022', '2023', '2024', '2025', '2026']
+      };
+      const labels = labelsMap[state.timeframe];
+      const count = labels.length;
+
+      const trafficSeries = [];
+      const kwSeries = [];
+      for (let i = 0; i < count; i++) {
+        const progress = (i + 1) / count;
+        const wave = 0.85 + rng() * 0.25;
+        trafficSeries.push(Math.floor(profile.traffic * (0.48 + 0.52 * progress) * wave));
+        kwSeries.push(Math.floor(profile.keywords * (0.52 + 0.48 * progress) * (0.9 + rng() * 0.2)));
+      }
+
+      const W = 760, H = 240, padL = 16, padR = 16, padT = 20, padB = 28;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      const maxT = Math.max(...trafficSeries) * 1.1;
+      const maxK = Math.max(...kwSeries) * 1.15;
+
+      const tCoords = trafficSeries.map((val, i) => ({
+        x: padL + (i / (count - 1)) * plotW,
+        y: padT + plotH - (val / maxT) * plotH,
+        val,
+        kw: kwSeries[i],
+        label: labels[i]
+      }));
+
+      const kCoords = kwSeries.map((val, i) => ({
+        x: padL + (i / (count - 1)) * plotW,
+        y: padT + plotH - (val / maxK) * plotH
+      }));
+
+      const tLine = tCoords.map(c => `${c.x},${c.y}`).join(' ');
+      const tArea = `${padL},${padT + plotH} ${tLine} ${padL + plotW},${padT + plotH}`;
+      const kLine = kCoords.map(c => `${c.x},${c.y}`).join(' ');
+
+      const gridLines = [0, 0.25, 0.5, 0.75, 1].map(r => {
+        const y = padT + plotH * r;
+        return `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="rgba(148,163,184,0.1)" stroke-dasharray="4 4"/>`;
+      }).join('');
+
+      const xLabels = tCoords.map(c => `
+        <text x="${c.x}" y="${H - 6}" text-anchor="middle" fill="#64748b" font-size="11" font-family="JetBrains Mono">${c.label}</text>
+      `).join('');
+
+      const interactiveDots = tCoords.map((c, idx) => `
+        <g class="chart-point cursor-pointer" data-idx="${idx}">
+          <line x1="${c.x}" y1="${padT}" x2="${c.x}" y2="${padT + plotH}" stroke="rgba(56,189,248,0)" stroke-width="1.5" class="hover-guide"/>
+          <circle cx="${c.x}" cy="${c.y}" r="4.5" fill="#070913" stroke="#38bdf8" stroke-width="2.5"/>
+          <circle cx="${kCoords[idx].x}" cy="${kCoords[idx].y}" r="3.5" fill="#070913" stroke="#a855f7" stroke-width="2"/>
+          <rect x="${c.x - (plotW / count) / 2}" y="${padT}" width="${plotW / count}" height="${plotH}" fill="transparent"/>
+        </g>
+      `).join('');
+
+      svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+      svg.innerHTML = `
+        <defs>
+          <linearGradient id="astralAreaGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.32"/>
+            <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.0"/>
+          </linearGradient>
+        </defs>
+        ${gridLines}
+        <polygon points="${tArea}" fill="url(#astralAreaGrad)"/>
+        <polyline fill="none" stroke="#a855f7" stroke-width="2" stroke-dasharray="5 4" points="${kLine}"/>
+        <polyline fill="none" stroke="#38bdf8" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" points="${tLine}"/>
+        ${xLabels}
+        ${interactiveDots}
+      `;
+
+      svg.querySelectorAll('.chart-point').forEach(g => {
+        g.addEventListener('mouseenter', () => {
+          const item = tCoords[Number(g.dataset.idx)];
+          g.querySelector('.hover-guide').setAttribute('stroke', 'rgba(56,189,248,0.45)');
+          tooltip.innerHTML = `
+            <div class="font-mono text-[11px] text-slate-400 mb-1">${item.label} 2026</div>
+            <div class="text-sky-300 font-semibold">Traffic: ${formatCompact(item.val)}</div>
+            <div class="text-purple-300 font-semibold">Keywords: ${formatCompact(item.kw)}</div>
+          `;
+          tooltip.classList.remove('hidden');
+        });
+        g.addEventListener('mousemove', (ev) => {
+          const rect = container.getBoundingClientRect();
+          const left = Math.min(rect.width - 150, Math.max(10, ev.clientX - rect.left + 12));
+          const top = Math.max(10, ev.clientY - rect.top - 55);
+          tooltip.style.left = `${left}px`;
+          tooltip.style.top = `${top}px`;
+        });
+        g.addEventListener('mouseleave', () => {
+          g.querySelector('.hover-guide').setAttribute('stroke', 'rgba(56,189,248,0)');
+          tooltip.classList.add('hidden');
+        });
+      });
+    }
+
+    function renderIntentAndSerp(profile) {
+      const rng = seededRandom(hashString(state.domain + '_intent'));
+      const info = Math.floor(38 + rng() * 18);
+      const nav = Math.floor(18 + rng() * 15);
+      const comm = Math.floor(18 + rng() * 14);
+      const trans = Math.max(5, 100 - info - nav - comm);
+
+      const intents = [
+        { name: 'Informational', pct: info, color: 'bg-sky-400', text: 'text-sky-300' },
+        { name: 'Navigational', pct: nav, color: 'bg-purple-400', text: 'text-purple-300' },
+        { name: 'Commercial', pct: comm, color: 'bg-amber-400', text: 'text-amber-300' },
+        { name: 'Transactional', pct: trans, color: 'bg-emerald-400', text: 'text-emerald-300' }
+      ];
+
+      document.getElementById('intentDistributionBox').innerHTML = intents.map(it => `
+        <div>
+          <div class="flex justify-between text-xs mb-1">
+            <span class="text-slate-300">${it.name}</span>
+            <span class="font-mono ${it.text}">${it.pct}%</span>
+          </div>
+          <div class="w-full h-1.5 rounded-full bg-slate-900 overflow-hidden">
+            <div class="h-full ${it.color} rounded-full" style="width: ${it.pct}%"></div>
+          </div>
+        </div>
+      `).join('');
+
+      const features = [
+        { label: 'AI Overviews', pct: `${Math.min(64, Math.floor(profile.aiVis * 0.55))}%` },
+        { label: 'Sitelinks', pct: `${Math.floor(22 + rng() * 18)}%` },
+        { label: 'People Also Ask', pct: `${Math.floor(31 + rng() * 20)}%` },
+        { label: 'Code / Docs Rich', pct: `${Math.floor(14 + rng() * 22)}%` }
+      ];
+
+      document.getElementById('serpFeaturesBox').innerHTML = features.map(f => `
+        <div class="rounded-xl bg-slate-950/60 border border-slate-800/80 px-3 py-2 flex items-center justify-between">
+          <span class="text-[11px] text-slate-400 truncate">${f.label}</span>
+          <span class="text-xs font-mono font-semibold text-white">${f.pct}</span>
+        </div>
+      `).join('');
+    }
+
+    function renderTopPages(profile) {
+      const base = state.domain.split('.')[0];
+      const rng = seededRandom(hashString(state.domain + '_pages'));
+      const paths = [
+        { path: '/', kw: base, pos: 1 },
+        { path: '/docs/getting-started', kw: `${base} documentation`, pos: 1 },
+        { path: '/pricing', kw: `${base} pricing plans`, pos: 1 },
+        { path: '/blog/ai-developer-workflows', kw: `ai ${base} workflow`, pos: 2 },
+        { path: '/enterprise', kw: `${base} enterprise security`, pos: 2 },
+        { path: '/changelog', kw: `${base} latest release`, pos: 3 }
+      ];
+
+      document.getElementById('topPagesTbody').innerHTML = paths.map((p, i) => {
+        const share = [0.42, 0.16, 0.11, 0.08, 0.06, 0.04][i];
+        const traf = Math.max(420, Math.floor(profile.traffic * share * (0.85 + rng() * 0.3)));
+        const val = '$' + formatCompact(Math.floor(traf * (1.2 + rng() * 2.4)));
+        const kws = Math.max(18, Math.floor(profile.keywords * share * 0.5));
+        return `
+          <tr class="hover:bg-white/[0.03] transition">
+            <td class="py-3 px-4 font-mono text-xs text-sky-300">https://${state.domain}${p.path}</td>
+            <td class="py-3 px-4 font-semibold text-white">${formatCompact(traf)}</td>
+            <td class="py-3 px-4 font-mono text-xs text-emerald-400">${val}</td>
+            <td class="py-3 px-4 text-slate-300">${formatCompact(kws)}</td>
+            <td class="py-3 px-4 text-slate-200">${p.kw}</td>
+            <td class="py-3 px-4 text-right">
+              <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-sky-500/15 text-sky-300 font-mono text-xs font-bold">${p.pos}</span>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 2. KEYWORDS EXPLORER (KEYWORD MAGIC TOOL)
+    // =========================================================================
+    function runKeywordExplorer(e) {
+      if (e) e.preventDefault();
+      const seed = (document.getElementById('kwSeedInput').value || 'developer tools').trim().toLowerCase();
+      const country = document.getElementById('kwCountrySelect').value;
+      const intentFilter = document.getElementById('kwIntentSelect').value;
+      const mult = { US: 1.0, GB: 0.34, DE: 0.29, IN: 0.62, GLOBAL: 2.3 }[country] || 1;
+      const rng = seededRandom(hashString(seed + country));
+
+      const templates = [
+        { q: `${seed}`, intent: 'Informational', serp: ['AI', 'PAA', 'SL'] },
+        { q: `best ${seed} 2026`, intent: 'Commercial', serp: ['AI', 'REV', 'PAA'] },
+        { q: `free ${seed} open source`, intent: 'Transactional', serp: ['AI', 'SL'] },
+        { q: `${seed} vs alternatives`, intent: 'Commercial', serp: ['PAA', 'VID'] },
+        { q: `how to use ${seed}`, intent: 'Informational', serp: ['AI', 'VID', 'PAA'] },
+        { q: `${seed} api documentation`, intent: 'Navigational', serp: ['SL', 'CODE'] },
+        { q: `${seed} pricing`, intent: 'Transactional', serp: ['SL'] },
+        { q: `${seed} tutorial for beginners`, intent: 'Informational', serp: ['VID', 'AI'] },
+        { q: `enterprise ${seed} platform`, intent: 'Commercial', serp: ['AI', 'SL'] },
+        { q: `${seed} github repository`, intent: 'Navigational', serp: ['SL', 'CODE'] },
+        { q: `ai powered ${seed}`, intent: 'Commercial', serp: ['AI', 'PAA'] },
+        { q: `${seed} performance benchmark`, intent: 'Informational', serp: ['AI', 'IMG'] },
+        { q: `self hosted ${seed}`, intent: 'Transactional', serp: ['CODE', 'PAA'] },
+        { q: `${seed} cli commands`, intent: 'Informational', serp: ['CODE', 'AI'] },
+        { q: `${seed} chrome extension`, intent: 'Transactional', serp: ['SL'] },
+        { q: `why use ${seed}`, intent: 'Informational', serp: ['AI', 'PAA'] },
+        { q: `${seed} integration guide`, intent: 'Informational', serp: ['CODE', 'SL'] },
+        { q: `top ${seed} for startups`, intent: 'Commercial', serp: ['AI', 'PAA'] },
+        { q: `${seed} security best practices`, intent: 'Informational', serp: ['AI'] },
+        { q: `download ${seed}`, intent: 'Transactional', serp: ['SL'] },
+        { q: `${seed} architecture diagram`, intent: 'Informational', serp: ['IMG', 'PAA'] },
+        { q: `${seed} cloud vs local`, intent: 'Commercial', serp: ['AI', 'PAA'] },
+        { q: `${seed} sdk python`, intent: 'Navigational', serp: ['CODE', 'SL'] },
+        { q: `${seed} automation workflow`, intent: 'Commercial', serp: ['VID', 'AI'] }
+      ];
+
+      let generated = templates.map((t, idx) => {
+        const baseVol = Math.floor((idx === 0 ? 48000 : 1200 + rng() * 26000) * mult);
+        const kd = Math.min(96, Math.max(6, Math.floor(14 + rng() * 74)));
+        const cpc = +(0.65 + rng() * 14.5).toFixed(2);
+        const tp = Math.floor(baseVol * (1.1 + rng() * 1.4));
+        return { keyword: t.q, intent: t.intent, volume: baseVol, kd, cpc, tp, serp: t.serp };
+      });
+
+      if (intentFilter !== 'ALL') {
+        generated = generated.filter(item => item.intent === intentFilter);
+      }
+
+      state.keywordsData = generated;
+      renderKeywordsTable();
+    }
+
+    function renderKeywordsTable() {
+      const sortBy = document.getElementById('kwSortSelect').value;
+      const list = [...state.keywordsData];
+
+      list.sort((a, b) => {
+        if (sortBy === 'volume') return b.volume - a.volume;
+        if (sortBy === 'kd_asc') return a.kd - b.kd;
+        if (sortBy === 'cpc') return b.cpc - a.cpc;
+        if (sortBy === 'tp') return b.tp - a.tp;
+        return 0;
+      });
+
+      document.getElementById('kwCountBadge').textContent = `${list.length} keywords`;
+
+      const totalVol = list.reduce((s, x) => s + x.volume, 0);
+      const avgKd = list.length ? Math.round(list.reduce((s, x) => s + x.kd, 0) / list.length) : 0;
+      const avgCpc = list.length ? (list.reduce((s, x) => s + x.cpc, 0) / list.length).toFixed(2) : '0.00';
+      const totalTp = list.reduce((s, x) => s + x.tp, 0);
+
+      document.getElementById('kwSummaryStrip').innerHTML = `
+        <div class="bg-slate-950/50 rounded-xl p-3 border border-slate-800/70">
+          <div class="text-[11px] text-slate-400">Total Search Volume</div>
+          <div class="text-lg font-bold text-white mt-0.5">${formatCompact(totalVol)}</div>
+        </div>
+        <div class="bg-slate-950/50 rounded-xl p-3 border border-slate-800/70">
+          <div class="text-[11px] text-slate-400">Average KD %</div>
+          <div class="text-lg font-bold text-amber-300 mt-0.5">${avgKd}%</div>
+        </div>
+        <div class="bg-slate-950/50 rounded-xl p-3 border border-slate-800/70">
+          <div class="text-[11px] text-slate-400">Average CPC</div>
+          <div class="text-lg font-bold text-emerald-400 mt-0.5">$${avgCpc}</div>
+        </div>
+        <div class="bg-slate-950/50 rounded-xl p-3 border border-slate-800/70">
+          <div class="text-[11px] text-slate-400">Traffic Potential</div>
+          <div class="text-lg font-bold text-sky-300 mt-0.5">${formatCompact(totalTp)}</div>
+        </div>
+      `;
+
+      const intentBadgeMap = {
+        Informational: 'bg-sky-500/15 text-sky-300 border-sky-400/30',
+        Commercial: 'bg-amber-500/15 text-amber-300 border-amber-400/30',
+        Transactional: 'bg-emerald-500/15 text-emerald-300 border-emerald-400/30',
+        Navigational: 'bg-purple-500/15 text-purple-300 border-purple-400/30'
+      };
+
+      document.getElementById('keywordsTbody').innerHTML = list.map(row => {
+        const kdColor = row.kd <= 29 ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+          : row.kd <= 59 ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
+          : 'bg-rose-500/20 text-rose-300 border-rose-500/40';
+
+        const serpPills = row.serp.map(s => `<span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">${s}</span>`).join(' ');
+
+        return `
+          <tr class="hover:bg-white/[0.03] transition">
+            <td class="py-3 px-4 font-medium text-white">${row.keyword}</td>
+            <td class="py-3 px-4"><span class="text-[11px] px-2 py-0.5 rounded-md border ${intentBadgeMap[row.intent]}">${row.intent[0]} • ${row.intent}</span></td>
+            <td class="py-3 px-4 font-mono text-slate-200">${row.volume.toLocaleString()}</td>
+            <td class="py-3 px-4"><span class="font-mono text-xs px-2 py-0.5 rounded-md border ${kdColor}">${row.kd}</span></td>
+            <td class="py-3 px-4 font-mono text-xs text-slate-300">$${row.cpc.toFixed(2)}</td>
+            <td class="py-3 px-4 font-mono text-xs text-sky-300">${formatCompact(row.tp)}</td>
+            <td class="py-3 px-4"><div class="flex gap-1 flex-wrap">${serpPills}</div></td>
+            <td class="py-3 px-4 text-right">
+              <button onclick="quickTrackKeyword('${row.keyword.replace(/'/g, "\\'")}', ${row.volume})" class="px-2.5 py-1 rounded-lg bg-purple-500/15 hover:bg-purple-500/30 text-purple-200 border border-purple-400/30 text-xs transition cursor-pointer">
+                + Track
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 3. BACKLINK & AUTHORITY ANALYZER
+    // =========================================================================
+    function generateBacklinksForDomain(domain) {
+      const rng = seededRandom(hashString(domain + '_backlinks'));
+      const sources = [
+        { host: 'news.ycombinator.com', path: '/item?id=41982041', dr: 90, anchor: domain, type: 'Dofollow' },
+        { host: 'dev.to', path: `/astral_architect/deep-dive-${domain.split('.')[0]}-architecture`, dr: 85, anchor: `${domain.split('.')[0]} engineering guide`, type: 'Dofollow' },
+        { host: 'en.wikipedia.org', path: `/wiki/${domain.split('.')[0]}`, dr: 97, anchor: 'Official website', type: 'Nofollow' },
+        { host: 'techcrunch.com', path: '/2026/04/12/developer-infrastructure-trends/', dr: 93, anchor: `powered by ${domain.split('.')[0]}`, type: 'Dofollow' },
+        { host: 'stackoverflow.com', path: '/questions/78491022/best-production-setup', dr: 94, anchor: `https://${domain}/docs`, type: 'Nofollow' },
+        { host: 'smashingmagazine.com', path: '/2026/02/modern-web-performance-checklist/', dr: 88, anchor: 'reference implementation', type: 'Dofollow' },
+        { host: 'freecodecamp.org', path: '/news/full-stack-deployment-handbook/', dr: 87, anchor: `${domain.split('.')[0]} platform`, type: 'Dofollow' },
+        { host: 'producthunt.com', path: `/products/${domain.split('.')[0]}`, dr: 91, anchor: domain, type: 'Nofollow' },
+        { host: 'css-tricks.com', path: '/guides/frontend-tooling-ecosystem/', dr: 86, anchor: 'explore documentation', type: 'Dofollow' },
+        { host: 'wired.com', path: '/story/ai-code-infrastructure-2026/', dr: 92, anchor: domain.split('.')[0], type: 'Dofollow' }
+      ];
+
+      state.backlinksData = sources.map((s, idx) => ({
+        referringUrl: `https://${s.host}${s.path}`,
+        host: s.host,
+        dr: s.dr,
+        ur: Math.max(24, s.dr - Math.floor(18 + rng() * 25)),
+        anchor: s.anchor,
+        targetUrl: `https://${domain}${idx % 3 === 0 ? '/' : idx % 3 === 1 ? '/docs' : '/blog'}`,
+        type: s.type,
+        firstSeen: `2026-0${1 + (idx % 9)}-${10 + (idx * 2)}`
+      }));
+
+      const dofollowPct = 74;
+      const nofollowPct = 26;
+      document.getElementById('linkRatioStats').innerHTML = `
+        <div>
+          <div class="flex justify-between text-xs mb-1">
+            <span class="text-emerald-300 font-medium">Dofollow Links</span>
+            <span class="font-mono text-white">${dofollowPct}%</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-slate-900 overflow-hidden">
+            <div class="h-full bg-emerald-400" style="width:${dofollowPct}%"></div>
+          </div>
+        </div>
+        <div>
+          <div class="flex justify-between text-xs mb-1">
+            <span class="text-slate-400 font-medium">Nofollow / UGC</span>
+            <span class="font-mono text-slate-300">${nofollowPct}%</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-slate-900 overflow-hidden">
+            <div class="h-full bg-purple-400" style="width:${nofollowPct}%"></div>
+          </div>
+        </div>
+        <div class="pt-2 grid grid-cols-2 gap-2 text-xs">
+          <div class="bg-slate-950/60 p-2.5 rounded-xl border border-slate-800/80">
+            <span class="text-slate-400 block text-[11px]">Gov / Edu Links</span>
+            <span class="font-mono font-bold text-sky-300">${Math.floor(42 + rng() * 310)}</span>
+          </div>
+          <div class="bg-slate-950/60 p-2.5 rounded-xl border border-slate-800/80">
+            <span class="text-slate-400 block text-[11px]">Avg Referring DR</span>
+            <span class="font-mono font-bold text-emerald-300">89.3</span>
+          </div>
+        </div>
+      `;
+
+      const brand = domain.split('.')[0];
+      const anchors = [
+        { text: domain, pct: '38%' },
+        { text: brand, pct: '24%' },
+        { text: `${brand} docs`, pct: '12%' },
+        { text: 'official website', pct: '9%' },
+        { text: 'developer platform', pct: '7%' },
+        { text: 'github repository', pct: '5%' },
+        { text: 'read more', pct: '5%' }
+      ];
+
+      document.getElementById('anchorCloudBox').innerHTML = anchors.map(a => `
+        <div class="px-3 py-2 rounded-xl bg-slate-950/70 border border-slate-800 hover:border-emerald-400/40 transition flex items-center gap-2">
+          <span class="text-xs font-medium text-slate-200">${a.text}</span>
+          <span class="text-[11px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300">${a.pct}</span>
+        </div>
+      `).join('');
+
+      renderBacklinksTable();
+    }
+
+    function filterBacklinks(type, btn) {
+      state.backlinkFilter = type;
+      document.querySelectorAll('.bl-filter-btn').forEach(b => {
+        b.className = 'bl-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white';
+      });
+      btn.className = 'bl-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+      renderBacklinksTable();
+    }
+
+    function renderBacklinksTable() {
+      const q = (document.getElementById('blSearchInput').value || '').toLowerCase();
+      const filtered = state.backlinksData.filter(item => {
+        const matchType = state.backlinkFilter === 'ALL' || item.type === state.backlinkFilter;
+        const matchQuery = !q || item.referringUrl.toLowerCase().includes(q) || item.anchor.toLowerCase().includes(q);
+        return matchType && matchQuery;
+      });
+
+      document.getElementById('backlinksTbody').innerHTML = filtered.map(b => `
+        <tr class="hover:bg-white/[0.03] transition">
+          <td class="py-3 px-4">
+            <div class="font-medium text-slate-200 text-xs truncate max-w-xs">${b.host}</div>
+            <div class="font-mono text-[11px] text-sky-400 truncate max-w-xs">${b.referringUrl}</div>
+          </td>
+          <td class="py-3 px-4 font-mono text-xs font-bold text-emerald-300">${b.dr}</td>
+          <td class="py-3 px-4 font-mono text-xs text-slate-300">${b.ur}</td>
+          <td class="py-3 px-4">
+            <div class="text-xs text-white font-medium">"${b.anchor}"</div>
+            <div class="font-mono text-[11px] text-slate-400">→ ${b.targetUrl}</div>
+          </td>
+          <td class="py-3 px-4">
+            <span class="text-[11px] px-2 py-0.5 rounded-md ${b.type === 'Dofollow' ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30' : 'bg-slate-800 text-slate-400'}">${b.type}</span>
+          </td>
+          <td class="py-3 px-4 text-right font-mono text-xs text-slate-400">${b.firstSeen}</td>
+        </tr>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 4. LIVE ON-PAGE & TECHNICAL SITE AUDIT (REAL DOMPARSER + LIVE FETCH)
+    // =========================================================================
+    function loadSampleAuditHtml() {
+      const sample = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Hemake — Astral SEO & Technical Crawler Platform for Developers</title>
+  <meta name="description" content="Audit any webpage in real time with Hemake. Inspect meta tags, heading structure, JSON-LD schemas, canonical links, and Core Web Vitals budgets.">
+  <link rel="canonical" href="https://hemake.dev/">
+  <meta property="og:title" content="Hemake — Astral SEO Platform">
+  <meta property="og:description" content="Free SEO tools for developers.">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Hemake"}<\/script>
+</head>
+<body>
+  <header><nav><a href="/">Home</a><a href="/docs">Docs</a><a href="https://github.com" target="_blank">GitHub</a></nav></header>
+  <main>
+    <h1>Modern Technical SEO & Developer Intelligence</h1>
+    <p>Build fast, accessible, search-engine-friendly web applications with zero guesswork.</p>
+    <h2>Automated DOM & Meta Inspection</h2>
+    <p>Every tag matters when search engines and AI answer engines parse your HTML document.</p>
+    <img src="/hero.png" alt="Astral SEO Dashboard Preview">
+    <img src="/chart.png">
+    <h3>Structured Data Validation</h3>
+  </main>
+</body>
+</html>`;
+      document.getElementById('auditHtmlTextarea').value = sample;
+      runHtmlAudit();
+      showToast('Loaded & audited sample HTML document');
+    }
+
+    async function fetchAndAuditLiveUrl() {
+      const urlInput = document.getElementById('auditUrlInput').value.trim();
+      if (!urlInput) return;
+      const btn = document.getElementById('fetchUrlBtn');
+      const status = document.getElementById('auditStatusText');
+
+      btn.disabled = true;
+      btn.textContent = 'Crawling...';
+      status.textContent = `Fetching ${urlInput} via CORS proxy...`;
+
+      const proxies = [
+        `https://api.allorigins.win/get?url=${encodeURIComponent(urlInput)}`,
+        `https://corsproxy.io/?${encodeURIComponent(urlInput)}`
+      ];
+
+      let fetchedHtml = null;
+      for (const proxyUrl of proxies) {
+        try {
+          const res = await fetch(proxyUrl);
+          if (!res.ok) continue;
+          if (proxyUrl.includes('allorigins')) {
+            const json = await res.json();
+            if (json && json.contents) { fetchedHtml = json.contents; break; }
+          } else {
+            const text = await res.text();
+            if (text && text.length > 80) { fetchedHtml = text; break; }
+          }
+        } catch (err) {
+          // Try next fallback proxy
+        }
+      }
+
+      btn.disabled = false;
+      btn.textContent = 'Fetch Live URL & Audit';
+
+      if (fetchedHtml) {
+        document.getElementById('auditHtmlTextarea').value = fetchedHtml;
+        status.textContent = `Crawled ${fetchedHtml.length.toLocaleString()} bytes from ${urlInput}`;
+        runHtmlAudit();
+        showToast(`Successfully crawled ${urlInput}`);
+      } else {
+        status.textContent = 'Target blocked CORS proxy — paste HTML below or test sample.';
+        showToast('Site blocked CORS fetch; paste raw HTML source below to audit!', 'error');
+      }
+    }
+
+    function runHtmlAudit() {
+      const rawHtml = document.getElementById('auditHtmlTextarea').value.trim();
+      if (!rawHtml) {
+        loadSampleAuditHtml();
+        return;
+      }
+
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(rawHtml, 'text/html');
+
+      const title = (doc.querySelector('title')?.textContent || '').trim();
+      const metaDesc = (doc.querySelector('meta[name="description"]')?.getAttribute('content') || '').trim();
+      const canonical = (doc.querySelector('link[rel="canonical"]')?.getAttribute('href') || '').trim();
+      const robots = (doc.querySelector('meta[name="robots"]')?.getAttribute('content') || 'index, follow (default)').trim();
+      const viewport = doc.querySelector('meta[name="viewport"]')?.getAttribute('content') || '';
+      const lang = doc.documentElement.getAttribute('lang') || '';
+      const ogTitle = doc.querySelector('meta[property="og:title"]')?.getAttribute('content') || '';
+      const twitterCard = doc.querySelector('meta[name="twitter:card"]')?.getAttribute('content') || '';
+
+      const headings = Array.from(doc.querySelectorAll('h1, h2, h3, h4, h5, h6')).map(h => ({
+        tag: h.tagName,
+        text: h.textContent.trim().slice(0, 90)
+      }));
+      const h1Count = headings.filter(h => h.tag === 'H1').length;
+
+      const images = Array.from(doc.querySelectorAll('img'));
+      const missingAlt = images.filter(img => !img.hasAttribute('alt') || img.getAttribute('alt').trim() === '');
+
+      const links = Array.from(doc.querySelectorAll('a[href]'));
+      const externalLinks = links.filter(a => /^https?:\/\//i.test(a.getAttribute('href') || ''));
+      const internalLinks = links.length - externalLinks.length;
+
+      const jsonLdScripts = Array.from(doc.querySelectorAll('script[type="application/ld+json"]'));
+      const detectedSchemas = jsonLdScripts.map(s => {
+        try {
+          const parsed = JSON.parse(s.textContent);
+          return parsed['@type'] || 'JSON-LD Object';
+        } catch {
+          return 'Invalid JSON-LD';
+        }
+      });
+
+      const bodyText = (doc.body?.textContent || '').replace(/\s+/g, ' ').trim();
+      const wordCount = bodyText ? bodyText.split(' ').length : 0;
+
+      // Calculate Technical Health Score (0 - 100)
+      let score = 100;
+      const checks = [];
+
+      if (title.length >= 25 && title.length <= 65) {
+        checks.push({ status: 'pass', label: 'Title Tag Length Optimal', detail: `"${title}" (${title.length} chars)` });
+      } else {
+        score -= 15;
+        checks.push({ status: 'warn', label: 'Title Tag Needs Optimization', detail: title ? `${title.length} chars (target 30–60 chars)` : 'Missing <title> tag!' });
+      }
+
+      if (metaDesc.length >= 70 && metaDesc.length <= 165) {
+        checks.push({ status: 'pass', label: 'Meta Description Present', detail: `${metaDesc.length} characters` });
+      } else {
+        score -= 12;
+        checks.push({ status: 'warn', label: 'Meta Description Issue', detail: metaDesc ? `${metaDesc.length} chars (target 120–160 chars)` : 'Missing meta description' });
+      }
+
+      if (h1Count === 1) {
+        checks.push({ status: 'pass', label: 'Single Semantic H1 Found', detail: `"${headings.find(h => h.tag === 'H1').text}"` });
+      } else {
+        score -= 14;
+        checks.push({ status: 'fail', label: `H1 Heading Count: ${h1Count}`, detail: 'Pages should contain exactly one primary <h1> tag.' });
+      }
+
+      if (canonical) {
+        checks.push({ status: 'pass', label: 'Canonical URL Declared', detail: canonical });
+      } else {
+        score -= 8;
+        checks.push({ status: 'warn', label: 'Missing Canonical Tag', detail: 'Add <link rel="canonical" href="..."> to prevent duplicate indexing.' });
+      }
+
+      if (missingAlt.length === 0) {
+        checks.push({ status: 'pass', label: 'Image Alt Accessibility', detail: `All ${images.length} images have alt attributes` });
+      } else {
+        score -= Math.min(15, missingAlt.length * 5);
+        checks.push({ status: 'warn', label: `${missingAlt.length} Image(s) Missing Alt Text`, detail: `${images.length - missingAlt.length}/${images.length} images compliant` });
+      }
+
+      if (detectedSchemas.length > 0) {
+        checks.push({ status: 'pass', label: 'Structured Data (JSON-LD)', detail: `Detected: ${detectedSchemas.join(', ')}` });
+      } else {
+        score -= 8;
+        checks.push({ status: 'warn', label: 'No JSON-LD Schema Found', detail: 'Add schema.org structured data for AI & rich snippets.' });
+      }
+
+      if (ogTitle && twitterCard) {
+        checks.push({ status: 'pass', label: 'Social OpenGraph & Twitter Cards', detail: 'og:title and twitter:card verified' });
+      } else {
+        score -= 6;
+        checks.push({ status: 'warn', label: 'Incomplete Social Meta Tags', detail: 'Add og:title, og:image, and twitter:card tags.' });
+      }
+
+      if (!lang) {
+        score -= 4;
+        checks.push({ status: 'warn', label: 'Missing HTML lang Attribute', detail: 'Specify <html lang="en"> for internationalization.' });
+      }
+
+      score = Math.max(12, score);
+      state.auditReport = { score, title, metaDesc, canonical, robots, wordCount, internalLinks, externalLinks: externalLinks.length, headings, checks };
+
+      const scoreColor = score >= 85 ? 'text-emerald-400 border-emerald-400/40' : score >= 65 ? 'text-amber-400 border-amber-400/40' : 'text-rose-400 border-rose-400/40';
+
+      document.getElementById('auditResultsWrapper').innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-4">
+          <div class="glass-panel rounded-2xl p-5 flex items-center gap-4">
+            <div class="w-16 h-16 rounded-2xl border-2 ${scoreColor} flex items-center justify-center text-2xl font-extrabold bg-slate-950/70">
+              ${score}
+            </div>
+            <div>
+              <div class="text-xs text-slate-400">Technical Health</div>
+              <div class="text-lg font-bold text-white">${score >= 85 ? 'Excellent' : score >= 65 ? 'Needs Polish' : 'Critical Issues'}</div>
+              <div class="text-[11px] font-mono text-slate-400">${checks.filter(c => c.status === 'pass').length}/${checks.length} checks passed</div>
+            </div>
+          </div>
+
+          <div class="glass-panel rounded-2xl p-5">
+            <div class="text-xs text-slate-400">Content & Readability</div>
+            <div class="text-2xl font-bold text-white mt-1">${wordCount.toLocaleString()} <span class="text-xs font-normal text-slate-400">words</span></div>
+            <div class="text-xs text-sky-300 mt-1">~${Math.max(1, Math.ceil(wordCount / 225))} min read • Robots: ${robots}</div>
+          </div>
+
+          <div class="glass-panel rounded-2xl p-5">
+            <div class="text-xs text-slate-400">Link Architecture</div>
+            <div class="text-2xl font-bold text-white mt-1">${internalLinks} <span class="text-xs font-normal text-slate-400">internal</span> / ${externalLinks.length} <span class="text-xs font-normal text-slate-400">ext</span></div>
+            <div class="text-xs text-purple-300 mt-1">${headings.length} total heading nodes</div>
+          </div>
+
+          <div class="glass-panel rounded-2xl p-5">
+            <div class="text-xs text-slate-400">Media & Schema</div>
+            <div class="text-2xl font-bold text-white mt-1">${images.length} <span class="text-xs font-normal text-slate-400">images</span></div>
+            <div class="text-xs text-emerald-300 mt-1">${detectedSchemas.length} JSON-LD blocks</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="lg:col-span-2 glass-panel rounded-2xl p-5 space-y-3">
+            <h3 class="text-base font-semibold text-white">Diagnostic Checklist</h3>
+            <div class="space-y-2.5">
+              ${checks.map(c => {
+                const badge = c.status === 'pass'
+                  ? '<span class="px-2 py-0.5 rounded text-[10px] font-mono bg-emerald-500/20 text-emerald-300">PASS</span>'
+                  : c.status === 'warn'
+                  ? '<span class="px-2 py-0.5 rounded text-[10px] font-mono bg-amber-500/20 text-amber-300">WARN</span>'
+                  : '<span class="px-2 py-0.5 rounded text-[10px] font-mono bg-rose-500/20 text-rose-300">FAIL</span>';
+                return `
+                  <div class="p-3 rounded-xl bg-slate-950/60 border border-slate-800/80 flex items-start justify-between gap-3">
+                    <div>
+                      <div class="text-xs font-semibold text-white">${c.label}</div>
+                      <div class="text-xs text-slate-400 mt-0.5 break-all">${c.detail}</div>
+                    </div>
+                    ${badge}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="glass-panel rounded-2xl p-5 space-y-3">
+            <h3 class="text-base font-semibold text-white">Heading Hierarchy Tree</h3>
+            <div class="space-y-1.5 max-h-80 overflow-y-auto pr-1">
+              ${headings.length ? headings.map(h => {
+                const indent = (parseInt(h.tag[1], 10) - 1) * 12;
+                return `
+                  <div style="margin-left:${indent}px" class="flex items-center gap-2 text-xs py-1 px-2 rounded bg-slate-950/60 border border-slate-800/70">
+                    <span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300">${h.tag}</span>
+                    <span class="text-slate-200 truncate">${h.text || '(empty)'}</span>
+                  </div>
+                `;
+              }).join('') : '<p class="text-xs text-slate-500">No H1–H6 tags found in document.</p>'}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 5. RANK TRACKER & SERP SIMULATOR
+    // =========================================================================
+    function initRankTracker() {
+      const saved = localStorage.getItem('hemake_tracked_keywords');
+      if (saved) {
+        try {
+          state.trackedKeywords = JSON.parse(saved);
+        } catch {
+          state.trackedKeywords = [];
+        }
+      }
+      if (!state.trackedKeywords.length) {
+        state.trackedKeywords = [
+          { keyword: 'git hosting platform', domain: 'github.com', pos: 1, delta: 0, volume: 34000 },
+          { keyword: 'nextjs deployment', domain: 'vercel.com', pos: 1, delta: 1, volume: 28500 },
+          { keyword: 'ai coding assistant', domain: 'github.com', pos: 2, delta: 2, volume: 112000 },
+          { keyword: 'payment gateway api', domain: 'stripe.com', pos: 1, delta: 0, volume: 49000 },
+          { keyword: 'free seo audit tool', domain: 'hemake.dev', pos: 4, delta: 3, volume: 18400 }
+        ];
+        saveTrackedKeywords();
+      }
+      renderRankTracker();
+    }
+
+    function saveTrackedKeywords() {
+      localStorage.setItem('hemake_tracked_keywords', JSON.stringify(state.trackedKeywords));
+    }
+
+    function addTrackedKeyword(e) {
+      e.preventDefault();
+      const kw = document.getElementById('rtNewKwInput').value.trim();
+      const dom = sanitizeDomain(document.getElementById('rtNewDomainInput').value || state.domain);
+      if (!kw) return;
+      const pos = Math.floor(1 + Math.random() * 14);
+      const volume = Math.floor(1200 + Math.random() * 35000);
+      state.trackedKeywords.unshift({ keyword: kw, domain: dom, pos, delta: 0, volume });
+      saveTrackedKeywords();
+      renderRankTracker();
+      document.getElementById('rtNewKwInput').value = '';
+      showToast(`Added "${kw}" to Rank Tracker`);
+    }
+
+    function quickTrackKeyword(kw, volume) {
+      state.trackedKeywords.unshift({ keyword: kw, domain: state.domain, pos: Math.floor(2 + Math.random() * 12), delta: 1, volume });
+      saveTrackedKeywords();
+      renderRankTracker();
+      showToast(`Tracking "${kw}" for ${state.domain}`);
+    }
+
+    function removeTrackedKeyword(idx) {
+      state.trackedKeywords.splice(idx, 1);
+      saveTrackedKeywords();
+      renderRankTracker();
+    }
+
+    function simulateDailyCrawl() {
+      state.trackedKeywords = state.trackedKeywords.map(item => {
+        const shift = Math.floor(Math.random() * 5) - 2; // -2 to +2
+        const newPos = Math.max(1, Math.min(100, item.pos - shift));
+        return { ...item, delta: item.pos - newPos, pos: newPos };
+      });
+      saveTrackedKeywords();
+      renderRankTracker();
+      showToast('Daily SERP crawl complete — positions updated!');
+    }
+
+    function renderRankTracker() {
+      document.getElementById('rankTrackerTbody').innerHTML = state.trackedKeywords.map((item, idx) => {
+        const deltaHtml = item.delta > 0
+          ? `<span class="text-emerald-400 font-mono text-xs">▲ +${item.delta}</span>`
+          : item.delta < 0
+          ? `<span class="text-rose-400 font-mono text-xs">▼ ${item.delta}</span>`
+          : `<span class="text-slate-500 font-mono text-xs">— 0</span>`;
+
+        return `
+          <tr class="hover:bg-white/[0.03] transition">
+            <td class="py-3 px-4 font-medium text-white text-xs">${item.keyword}</td>
+            <td class="py-3 px-4 font-mono text-xs text-sky-300">${item.domain}</td>
+            <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-md bg-slate-800 font-mono text-xs font-bold text-white">#${item.pos}</span></td>
+            <td class="py-3 px-4">${deltaHtml}</td>
+            <td class="py-3 px-4 font-mono text-xs text-slate-300">${item.volume.toLocaleString()}</td>
+            <td class="py-3 px-4 text-right">
+              <button onclick="removeTrackedKeyword(${idx})" class="text-slate-500 hover:text-rose-400 text-xs px-2 py-1 cursor-pointer">✕</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function setSerpDevice(dev) {
+      state.serpDevice = dev;
+      document.getElementById('serpDesktopBtn').className = dev === 'desktop' ? 'px-2.5 py-1 rounded text-xs bg-sky-500/20 text-sky-300' : 'px-2.5 py-1 rounded text-xs text-slate-400';
+      document.getElementById('serpMobileBtn').className = dev === 'mobile' ? 'px-2.5 py-1 rounded text-xs bg-sky-500/20 text-sky-300' : 'px-2.5 py-1 rounded text-xs text-slate-400';
+      document.getElementById('serpPreviewBox').style.maxWidth = dev === 'mobile' ? '360px' : '100%';
+    }
+
+    function updateSerpPreview() {
+      const title = document.getElementById('serpTitleInput').value;
+      const url = document.getElementById('serpUrlInput').value;
+      const desc = document.getElementById('serpDescInput').value;
+
+      const pxApprox = Math.round(title.length * 8.6);
+      const tPct = Math.min(100, Math.round((title.length / 60) * 100));
+      const dPct = Math.min(100, Math.round((desc.length / 160) * 100));
+
+      const tCounter = document.getElementById('serpTitleCounter');
+      tCounter.textContent = `${title.length} / 60 chars (${pxApprox}px)`;
+      tCounter.className = `font-mono ${title.length > 60 ? 'text-rose-400' : 'text-emerald-400'}`;
+      document.getElementById('serpTitleBar').style.width = `${tPct}%`;
+      document.getElementById('serpTitleBar').className = `h-full transition-all ${title.length > 60 ? 'bg-rose-400' : 'bg-emerald-400'}`;
+
+      const dCounter = document.getElementById('serpDescCounter');
+      dCounter.textContent = `${desc.length} / 160 chars`;
+      dCounter.className = `font-mono ${desc.length > 160 ? 'text-rose-400' : 'text-emerald-400'}`;
+      document.getElementById('serpDescBar').style.width = `${dPct}%`;
+
+      document.getElementById('serpPreviewTitle').textContent = title || 'Untitled Page';
+      document.getElementById('serpPreviewUrl').textContent = url || 'https://example.com';
+      document.getElementById('serpPreviewDesc').textContent = desc || 'No meta description provided.';
+    }
+
+    // =========================================================================
+    // 6. CONTENT GAP & COMPETITOR MATRIX
+    // =========================================================================
+    function runContentGap(e) {
+      if (e) e.preventDefault();
+      const you = sanitizeDomain(document.getElementById('cgTargetDomain').value || state.domain);
+      const c1 = sanitizeDomain(document.getElementById('cgComp1').value || 'gitlab.com');
+      const c2 = sanitizeDomain(document.getElementById('cgComp2').value || 'bitbucket.org');
+      const c3 = sanitizeDomain(document.getElementById('cgComp3').value || 'vercel.com');
+
+      document.getElementById('cgThYou').textContent = you;
+      document.getElementById('cgThC1').textContent = c1;
+      document.getElementById('cgThC2').textContent = c2;
+      document.getElementById('cgThC3').textContent = c3;
+
+      const domains = [
+        { name: you, label: 'Your Domain', profile: getDomainProfile(you), accent: 'sky' },
+        { name: c1, label: 'Competitor 1', profile: getDomainProfile(c1), accent: 'purple' },
+        { name: c2, label: 'Competitor 2', profile: getDomainProfile(c2), accent: 'emerald' },
+        { name: c3, label: 'Competitor 3', profile: getDomainProfile(c3), accent: 'amber' }
+      ];
+
+      document.getElementById('cgComparisonBars').innerHTML = domains.map(d => `
+        <div class="bg-slate-950/60 border border-slate-800/80 rounded-xl p-3.5">
+          <div class="flex items-center justify-between text-xs mb-1">
+            <span class="font-mono font-semibold text-white truncate">${d.name}</span>
+            <span class="font-mono text-sky-300">DR ${d.profile.dr}</span>
+          </div>
+          <div class="w-full h-1.5 bg-slate-900 rounded-full overflow-hidden mb-2">
+            <div class="h-full bg-gradient-to-r from-sky-400 to-purple-500" style="width:${d.profile.dr}%"></div>
+          </div>
+          <div class="flex justify-between text-[11px] text-slate-400">
+            <span>Traffic: <strong class="text-slate-200">${formatCompact(d.profile.traffic)}</strong></span>
+            <span>KWs: <strong class="text-slate-200">${formatCompact(d.profile.keywords)}</strong></span>
+          </div>
+        </div>
+      `).join('');
+
+      const rng = seededRandom(hashString(you + c1 + c2));
+      const topics = [
+        'self hosted ci cd pipeline',
+        'enterprise devsecops compliance',
+        'automated code review rules',
+        'kubernetes preview environments',
+        'zero downtime deployment strategy',
+        'monorepo build caching guide',
+        'container registry vulnerability scan',
+        'open source governance framework',
+        'edge middleware latency benchmark',
+        'developer portal templates'
+      ];
+
+      state.contentGapData = topics.map(kw => ({
+        keyword: kw,
+        volume: Math.floor(2400 + rng() * 29000),
+        kd: Math.floor(24 + rng() * 54),
+        youPos: rng() > 0.5 ? '—' : Math.floor(24 + rng() * 45),
+        c1Pos: Math.floor(1 + rng() * 7),
+        c2Pos: Math.floor(2 + rng() * 9),
+        c3Pos: Math.floor(1 + rng() * 10)
+      }));
+
+      document.getElementById('cgOpportunityCount').textContent = `${state.contentGapData.length} gap opportunities`;
+      document.getElementById('contentGapTbody').innerHTML = state.contentGapData.map(row => `
+        <tr class="hover:bg-white/[0.03] transition">
+          <td class="py-3 px-4 font-medium text-white">${row.keyword}</td>
+          <td class="py-3 px-4 font-mono text-xs text-slate-200">${row.volume.toLocaleString()}</td>
+          <td class="py-3 px-4 font-mono text-xs text-amber-300">${row.kd}</td>
+          <td class="py-3 px-4 font-mono text-xs text-rose-400">${row.youPos}</td>
+          <td class="py-3 px-4 font-mono text-xs text-emerald-300">#${row.c1Pos}</td>
+          <td class="py-3 px-4 font-mono text-xs text-emerald-300">#${row.c2Pos}</td>
+          <td class="py-3 px-4 font-mono text-xs text-sky-300">#${row.c3Pos}</td>
+          <td class="py-3 px-4 text-right">
+            <button onclick="quickTrackKeyword('${row.keyword}', ${row.volume})" class="px-2.5 py-1 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-200 text-xs cursor-pointer">+ Target</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 7. DEVELOPER SEO TOOLKIT
+    // =========================================================================
+    function generateSchemaMarkup() {
+      const type = document.getElementById('schemaTypeSelect').value;
+      const name = document.getElementById('schemaNameInput').value || 'Hemake';
+      const url = document.getElementById('schemaUrlInput').value || 'https://hemake.dev';
+      const desc = document.getElementById('schemaDescInput').value || '';
+
+      let payload = {
+        '@context': 'https://schema.org',
+        '@type': type,
+        name,
+        url,
+        description: desc
+      };
+
+      if (type === 'SoftwareApplication') {
+        payload.applicationCategory = 'DeveloperApplication';
+        payload.operatingSystem = 'Web';
+        payload.offers = { '@type': 'Offer', price: '0', priceCurrency: 'USD' };
+      } else if (type === 'FAQPage') {
+        payload = {
+          '@context': 'https://schema.org',
+          '@type': 'FAQPage',
+          mainEntity: [{
+            '@type': 'Question',
+            name: `Is ${name} free for developers?`,
+            acceptedAnswer: { '@type': 'Answer', text: desc }
+          }]
+        };
+      }
+
+      document.getElementById('schemaOutputCode').textContent =
+        `<script type="application/ld+json">\n${JSON.stringify(payload, null, 2)}\n<\/script>`;
+    }
+
+    function generateRobotsAndSitemap() {
+      const allowAi = document.getElementById('allowAiBots').checked;
+      const blockAdmin = document.getElementById('blockAdminPaths').checked;
+      const domain = state.domain || 'hemake.dev';
+
+      let lines = ['User-agent: *', 'Allow: /'];
+      if (blockAdmin) {
+        lines.push('Disallow: /admin/', 'Disallow: /api/private/');
+      }
+      if (allowAi) {
+        lines.push('', 'User-agent: GPTBot', 'Allow: /', '', 'User-agent: PerplexityBot', 'Allow: /');
+      }
+      lines.push('', `Sitemap: https://${domain}/sitemap.xml`);
+      document.getElementById('robotsOutputCode').textContent = lines.join('\n');
+    }
+
+    function downloadXmlSitemap() {
+      const domain = state.domain || 'hemake.dev';
+      const routes = document.getElementById('sitemapRoutesInput').value
+        .split(',')
+        .map(r => r.trim())
+        .filter(Boolean);
+      const today = new Date().toISOString().split('T')[0];
+
+      const urlsXml = routes.map(r => {
+        const cleanPath = r.startsWith('/') ? r : `/${r}`;
+        return `  <url>\n    <loc>https://${domain}${cleanPath}</loc>\n    <lastmod>${today}</lastmod>\n    <priority>${cleanPath === '/' ? '1.0' : '0.8'}</priority>\n  </url>`;
+      }).join('\n');
+
+      const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urlsXml}\n</urlset>`;
+      downloadTextFile('sitemap.xml', xml);
+    }
+
+    function updateCwvCalculator() {
+      const lcp = parseFloat(document.getElementById('lcpSlider').value);
+      const inp = parseInt(document.getElementById('inpSlider').value, 10);
+      const cls = parseFloat(document.getElementById('clsSlider').value);
+
+      document.getElementById('lcpValLabel').textContent = `${lcp.toFixed(1)}s`;
+      document.getElementById('lcpValLabel').className = `font-mono ${lcp <= 2.5 ? 'text-emerald-400' : lcp <= 4.0 ? 'text-amber-400' : 'text-rose-400'}`;
+
+      document.getElementById('inpValLabel').textContent = `${inp}ms`;
+      document.getElementById('inpValLabel').className = `font-mono ${inp <= 200 ? 'text-emerald-400' : inp <= 500 ? 'text-amber-400' : 'text-rose-400'}`;
+
+      document.getElementById('clsValLabel').textContent = cls.toFixed(2);
+      document.getElementById('clsValLabel').className = `font-mono ${cls <= 0.1 ? 'text-emerald-400' : cls <= 0.25 ? 'text-amber-400' : 'text-rose-400'}`;
+
+      let perfScore = 100;
+      if (lcp > 2.5) perfScore -= Math.round((lcp - 2.5) * 14);
+      if (inp > 200) perfScore -= Math.round((inp - 200) / 18);
+      if (cls > 0.1) perfScore -= Math.round((cls - 0.1) * 90);
+      perfScore = Math.max(18, perfScore);
+
+      const badge = document.getElementById('cwvOverallBadge');
+      if (lcp <= 2.5 && inp <= 200 && cls <= 0.1) {
+        badge.textContent = `PASSED (${perfScore}/100)`;
+        badge.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+      } else {
+        badge.textContent = `NEEDS IMPROVEMENT (${perfScore}/100)`;
+        badge.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30';
+      }
+    }
+
+    // =========================================================================
+    // CLIPBOARD & REPORT EXPORT UTILITIES
+    // =========================================================================
+    function copyTextFromElement(elId, msg) {
+      const text = document.getElementById(elId).textContent;
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      showToast(msg || 'Copied to clipboard!');
+    }
+
+    function downloadTextFile(filename, content) {
+      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`Exported ${filename}`);
+    }
+
+    function exportCurrentReport(format) {
+      const payload = {
+        platform: 'Hemake Astral SEO Suite',
+        exportedAt: new Date().toISOString(),
+        domain: state.domain,
+        overview: getDomainProfile(state.domain),
+        keywords: state.keywordsData,
+        backlinks: state.backlinksData,
+        trackedKeywords: state.trackedKeywords
+      };
+
+      if (format === 'json') {
+        downloadTextFile(`hemake-${state.domain}-report.json`, JSON.stringify(payload, null, 2));
+        return;
+      }
+
+      // CSV export of active dataset (Keywords by default)
+      const rows = [
+        ['Keyword', 'Intent', 'Volume', 'KD%', 'CPC($)', 'Traffic_Potential'],
+        ...state.keywordsData.map(k => [
+          `"${k.keyword}"`, k.intent, k.volume, k.kd, k.cpc, k.tp
+        ])
+      ];
+      const csv = rows.map(r => r.join(',')).join('\n');
+      downloadTextFile(`hemake-${state.domain}-keywords.csv`, csv);
+    }
+
+    // =========================================================================
+    // BOOTSTRAP APPLICATION
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      renderDashboard();
+      runKeywordExplorer();
+      generateBacklinksForDomain(state.domain);
+      loadSampleAuditHtml();
+      initRankTracker();
+      runContentGap();
+      generateSchemaMarkup();
+      generateRobotsAndSitemap();
+      updateCwvCalculator();
+    });
+  </script>
+</body>
+</html>
